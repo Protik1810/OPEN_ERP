@@ -1,0 +1,146 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0">Customers</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/finance">Finance</a></li>
+                    <li class="breadcrumb-item active">Customers</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="/finance/customers/new" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Add Customer
+        </a>
+    </div>
+    
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" class="form-control" name="search" placeholder="Search customers..." 
+                           value="<%= typeof query !== 'undefined' ? query.search : '' %>">
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" name="status">
+                        <option value="">All Status</option>
+                        <option value="active" <%= typeof query !== 'undefined' && query.status === 'active' ? 'selected' : '' %>>Active</option>
+                        <option value="inactive" <%= typeof query !== 'undefined' && query.status === 'inactive' ? 'selected' : '' %>>Inactive</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-search me-1"></i>Filter
+                    </button>
+                </div>
+                <div class="col-md-3 text-end">
+                    <button type="button" class="btn btn-outline-success" onclick="exportToExcel()">
+                        <i class="fas fa-file-excel me-1"></i>Export
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Customers Table -->
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0" id="customersTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Customer</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>City</th>
+                            <th>Outstanding</th>
+                            <th>Status</th>
+                            <th width="120">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (typeof customers !== 'undefined' && customers.length > 0) { %>
+                            <% customers.forEach(customer => { %>
+                            <tr>
+                                <td>
+                                    <a href="/finance/customers/<%= customer.id %>" class="fw-semibold text-decoration-none">
+                                        <%= customer.name %>
+                                    </a>
+                                    <% if (customer.customerCode) { %>
+                                        <br><small class="text-muted"><%= customer.customerCode %></small>
+                                    <% } %>
+                                </td>
+                                <td><%= customer.email || '-' %></td>
+                                <td><%= customer.phone || '-' %></td>
+                                <td><%= customer.billingCity || '-' %></td>
+                                <td>
+                                    <% const outstanding = parseFloat(customer.outstandingBalance || 0); %>
+                                    <span class="<%= outstanding > 0 ? 'text-danger' : 'text-success' %>">
+                                        ₹<%= outstanding.toLocaleString('en-IN') %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-<%= customer.isActive ? 'success' : 'secondary' %>">
+                                        <%= customer.isActive ? 'Active' : 'Inactive' %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="/finance/customers/<%= customer.id %>" class="btn btn-outline-primary" title="View">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="/finance/customers/<%= customer.id %>/edit" class="btn btn-outline-secondary" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="/finance/invoices/new?customerId=<%= customer.id %>" class="btn btn-outline-success" title="New Invoice">
+                                            <i class="fas fa-file-invoice"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                                    <p class="text-muted mb-3">No customers found</p>
+                                    <a href="/finance/customers/new" class="btn btn-primary">
+                                        <i class="fas fa-plus me-2"></i>Add Your First Customer
+                                    </a>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <% if (typeof totalPages !== 'undefined' && totalPages > 1) { %>
+        <div class="card-footer">
+            <nav aria-label="Page navigation">
+                <ul class="pagination mb-0 justify-content-center">
+                    <li class="page-item <%= currentPage <= 1 ? 'disabled' : '' %>">
+                        <a class="page-link" href="?page=<%= currentPage - 1 %>">Previous</a>
+                    </li>
+                    <% for (let i = 1; i <= totalPages; i++) { %>
+                        <li class="page-item <%= i === currentPage ? 'active' : '' %>">
+                            <a class="page-link" href="?page=<%= i %>"><%= i %></a>
+                        </li>
+                    <% } %>
+                    <li class="page-item <%= currentPage >= totalPages ? 'disabled' : '' %>">
+                        <a class="page-link" href="?page=<%= currentPage + 1 %>">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+        <% } %>
+    </div>
+</div>
+
+<script>
+function exportToExcel() {
+    window.location.href = '/finance/customers/export?format=excel';
+}
+</script>

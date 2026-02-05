@@ -1,0 +1,163 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0"><%= project ? 'Edit Project' : 'Create Project' %></h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/projects">Projects</a></li>
+                    <li class="breadcrumb-item active"><%= project ? 'Edit' : 'New' %></li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    
+    <form action="/projects<%= project ? '/' + project.id : '' %>" method="POST">
+        <% if (project) { %><input type="hidden" name="_method" value="PUT"><% } %>
+        
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Basic Information -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-info-circle me-2"></i>Project Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <label class="form-label">Project Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="name" value="<%= project ? project.name : '' %>" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Project Code</label>
+                                <input type="text" class="form-control" name="code" value="<%= project ? project.code : '' %>" placeholder="PROJ-001">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Customer</label>
+                                <select class="form-select" name="customerId">
+                                    <option value="">-- Select Customer --</option>
+                                    <% if (typeof customers !== 'undefined') { %>
+                                        <% customers.forEach(customer => { %>
+                                            <option value="<%= customer.id %>" <%= project && project.customerId === customer.id ? 'selected' : '' %>><%= customer.name %></option>
+                                        <% }); %>
+                                    <% } %>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Project Manager</label>
+                                <select class="form-select" name="managerId">
+                                    <option value="">-- Select Manager --</option>
+                                    <% if (typeof employees !== 'undefined') { %>
+                                        <% employees.forEach(emp => { %>
+                                            <option value="<%= emp.id %>" <%= project && project.managerId === emp.id ? 'selected' : '' %>><%= emp.firstName %> <%= emp.lastName %></option>
+                                        <% }); %>
+                                    <% } %>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Description</label>
+                                <textarea class="form-control" name="description" rows="3"><%= project ? project.description : '' %></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Timeline -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-calendar me-2"></i>Timeline</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Start Date</label>
+                                <input type="date" class="form-control" name="startDate" value="<%= project && project.startDate ? new Date(project.startDate).toISOString().split('T')[0] : '' %>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">End Date</label>
+                                <input type="date" class="form-control" name="endDate" value="<%= project && project.endDate ? new Date(project.endDate).toISOString().split('T')[0] : '' %>">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Budget -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-rupee-sign me-2"></i>Budget</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Budget Amount</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">₹</span>
+                                    <input type="number" class="form-control" name="budget" step="0.01" value="<%= project ? project.budget : '' %>">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Billing Type</label>
+                                <select class="form-select" name="billingType">
+                                    <option value="fixed" <%= project && project.billingType === 'fixed' ? 'selected' : '' %>>Fixed Price</option>
+                                    <option value="hourly" <%= project && project.billingType === 'hourly' ? 'selected' : '' %>>Hourly</option>
+                                    <option value="milestone" <%= project && project.billingType === 'milestone' ? 'selected' : '' %>>Milestone Based</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Hourly Rate</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">₹</span>
+                                    <input type="number" class="form-control" name="hourlyRate" step="0.01" value="<%= project ? project.hourlyRate : '' %>">
+                                    <span class="input-group-text">/hr</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Status -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-flag me-2"></i>Status</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Project Status</label>
+                            <select class="form-select" name="status">
+                                <option value="planning" <%= project && project.status === 'planning' ? 'selected' : '' %>>Planning</option>
+                                <option value="in_progress" <%= project && project.status === 'in_progress' ? 'selected' : '' %>>In Progress</option>
+                                <option value="on_hold" <%= project && project.status === 'on_hold' ? 'selected' : '' %>>On Hold</option>
+                                <option value="completed" <%= project && project.status === 'completed' ? 'selected' : '' %>>Completed</option>
+                                <option value="cancelled" <%= project && project.status === 'cancelled' ? 'selected' : '' %>>Cancelled</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Priority</label>
+                            <select class="form-select" name="priority">
+                                <option value="low" <%= project && project.priority === 'low' ? 'selected' : '' %>>Low</option>
+                                <option value="medium" <%= project && project.priority === 'medium' ? 'selected' : '' %>>Medium</option>
+                                <option value="high" <%= project && project.priority === 'high' ? 'selected' : '' %>>High</option>
+                                <option value="urgent" <%= project && project.priority === 'urgent' ? 'selected' : '' %>>Urgent</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Actions -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save me-2"></i><%= project ? 'Update' : 'Create' %> Project
+                            </button>
+                            <a href="/projects/list" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>

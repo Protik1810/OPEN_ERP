@@ -1,0 +1,176 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0"><%= opportunity.name %></h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/sales">Sales</a></li>
+                    <li class="breadcrumb-item"><a href="/sales/opportunities">Opportunities</a></li>
+                    <li class="breadcrumb-item active"><%= opportunity.name %></li>
+                </ol>
+            </nav>
+        </div>
+        <div>
+            <a href="/sales/opportunities/<%= opportunity.id %>/edit" class="btn btn-primary">
+                <i class="fas fa-edit me-2"></i>Edit
+            </a>
+            <% if (opportunity.stage !== 'closed_won' && opportunity.stage !== 'closed_lost') { %>
+            <a href="/sales/orders/new?opportunityId=<%= opportunity.id %>" class="btn btn-success">
+                <i class="fas fa-file-invoice me-2"></i>Create Order
+            </a>
+            <% } %>
+        </div>
+    </div>
+    
+    <% 
+    const stageColors = {
+        qualification: 'primary',
+        proposal: 'info',
+        negotiation: 'warning',
+        closed_won: 'success',
+        closed_lost: 'danger'
+    };
+    %>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Opportunity Details -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0"><i class="fas fa-handshake me-2"></i>Opportunity Details</h5>
+                    <span class="badge bg-<%= stageColors[opportunity.stage] || 'secondary' %> fs-6">
+                        <%= opportunity.stage ? opportunity.stage.replace('_', ' ').toUpperCase() : 'QUALIFICATION' %>
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Opportunity Name</label>
+                            <p class="fw-semibold mb-0"><%= opportunity.name %></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Customer</label>
+                            <p class="mb-0">
+                                <% if (opportunity.customer) { %>
+                                    <a href="/finance/customers/<%= opportunity.customer.id %>"><%= opportunity.customer.name %></a>
+                                <% } else { %>-<% } %>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Expected Amount</label>
+                            <p class="fw-bold text-primary mb-0">₹<%= parseFloat(opportunity.amount || 0).toLocaleString('en-IN') %></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Probability</label>
+                            <div class="d-flex align-items-center">
+                                <div class="progress flex-grow-1" style="height: 8px;">
+                                    <div class="progress-bar" style="width: <%= opportunity.probability || 0 %>%"></div>
+                                </div>
+                                <span class="ms-2"><%= opportunity.probability || 0 %>%</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Expected Close Date</label>
+                            <p class="mb-0"><%= opportunity.expectedCloseDate ? new Date(opportunity.expectedCloseDate).toLocaleDateString('en-IN') : '-' %></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Source</label>
+                            <p class="mb-0"><%= opportunity.source || '-' %></p>
+                        </div>
+                        <% if (opportunity.description) { %>
+                        <div class="col-12">
+                            <label class="form-label text-muted">Description</label>
+                            <p class="mb-0"><%= opportunity.description %></p>
+                        </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Lead Info (if from lead) -->
+            <% if (opportunity.lead) { %>
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-user me-2"></i>Lead Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Contact</label>
+                            <p class="mb-0"><%= opportunity.lead.firstName %> <%= opportunity.lead.lastName %></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Company</label>
+                            <p class="mb-0"><%= opportunity.lead.company || '-' %></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Email</label>
+                            <p class="mb-0"><a href="mailto:<%= opportunity.lead.email %>"><%= opportunity.lead.email %></a></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Phone</label>
+                            <p class="mb-0"><%= opportunity.lead.phone || '-' %></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <% } %>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Weighted Value -->
+            <div class="card mb-4 border-primary">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0"><i class="fas fa-calculator me-2"></i>Weighted Value</h5>
+                </div>
+                <div class="card-body text-center">
+                    <h2 class="text-primary mb-0">₹<%= parseFloat((opportunity.amount || 0) * (opportunity.probability || 0) / 100).toLocaleString('en-IN') %></h2>
+                    <small class="text-muted">₹<%= parseFloat(opportunity.amount || 0).toLocaleString('en-IN') %> × <%= opportunity.probability || 0 %>%</small>
+                </div>
+            </div>
+            
+            <!-- Stage Progress -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-tasks me-2"></i>Pipeline Stage</h5>
+                </div>
+                <div class="card-body">
+                    <% 
+                    const stages = ['qualification', 'proposal', 'negotiation', 'closed_won'];
+                    const currentIdx = stages.indexOf(opportunity.stage) !== -1 ? stages.indexOf(opportunity.stage) : 0;
+                    stages.forEach((stage, idx) => { 
+                    %>
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="rounded-circle me-2 <%= idx <= currentIdx ? 'bg-success' : 'bg-secondary' %>" style="width: 12px; height: 12px;"></div>
+                        <span class="<%= idx === currentIdx ? 'fw-bold' : '' %>"><%= stage.replace('_', ' ').charAt(0).toUpperCase() + stage.replace('_', ' ').slice(1) %></span>
+                    </div>
+                    <% }); %>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-bolt me-2"></i>Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="/sales/opportunities/<%= opportunity.id %>/edit" class="btn btn-outline-primary">
+                            <i class="fas fa-edit me-2"></i>Edit Opportunity
+                        </a>
+                        <% if (opportunity.stage !== 'closed_won' && opportunity.stage !== 'closed_lost') { %>
+                        <a href="/sales/orders/new?opportunityId=<%= opportunity.id %>" class="btn btn-outline-success">
+                            <i class="fas fa-file-invoice me-2"></i>Create Order
+                        </a>
+                        <% } %>
+                        <a href="/sales/opportunities" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to List
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

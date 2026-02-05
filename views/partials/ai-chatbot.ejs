@@ -1,0 +1,505 @@
+<!-- Floating AI Chatbot Component with Quick Actions -->
+<div id="ai-chatbot" class="chatbot-container">
+    <!-- Chat Toggle Button -->
+    <button id="chatbot-toggle" class="chatbot-toggle" title="AI Assistant">
+        <i class="fas fa-robot"></i>
+        <span class="chatbot-badge" id="chatbot-badge" style="display: none;">1</span>
+    </button>
+
+    <!-- Chat Window -->
+    <div id="chatbot-window" class="chatbot-window" style="display: none;">
+        <div class="chatbot-header">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-robot me-2"></i>
+                <span class="fw-semibold">OPEN ERP Assistant</span>
+            </div>
+            <button class="chatbot-close" id="chatbot-close">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <div class="chatbot-messages" id="chatbot-messages">
+            <div class="chat-message bot">
+                <div class="message-avatar"><i class="fas fa-robot"></i></div>
+                <div class="message-content">
+                    <p>Hello! 👋 I'm your OPEN ERP Assistant.</p>
+                    <p class="mb-2">What would you like to do?</p>
+                </div>
+            </div>
+            
+            <!-- Quick Action Buttons -->
+            <div class="quick-actions" id="quick-actions">
+                <div class="quick-actions-label">Quick Actions:</div>
+                <div class="quick-actions-grid">
+                    <button class="quick-action-btn" data-query="show invoices">
+                        <i class="fas fa-file-invoice"></i>
+                        <span>Invoices</span>
+                    </button>
+                    <button class="quick-action-btn" data-query="list customers">
+                        <i class="fas fa-users"></i>
+                        <span>Customers</span>
+                    </button>
+                    <button class="quick-action-btn" data-query="show products">
+                        <i class="fas fa-box"></i>
+                        <span>Products</span>
+                    </button>
+                    <button class="quick-action-btn" data-query="list employees">
+                        <i class="fas fa-user-tie"></i>
+                        <span>Employees</span>
+                    </button>
+                    <button class="quick-action-btn" data-query="show projects">
+                        <i class="fas fa-project-diagram"></i>
+                        <span>Projects</span>
+                    </button>
+                    <button class="quick-action-btn" data-query="show orders">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span>Orders</span>
+                    </button>
+                    <button class="quick-action-btn" data-query="create new invoice">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>New Invoice</span>
+                    </button>
+                    <button class="quick-action-btn" data-query="help">
+                        <i class="fas fa-question-circle"></i>
+                        <span>Help</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="chatbot-input">
+            <form id="chatbot-form">
+                <div class="input-group">
+                    <input type="text" id="chatbot-input" class="form-control" placeholder="Type or select an option..." autocomplete="off">
+                    <button type="button" class="btn btn-outline-secondary" id="upload-doc-btn" title="Upload Document">
+                        <i class="fas fa-paperclip"></i>
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                <input type="file" id="doc-upload-input" accept=".pdf,.jpg,.jpeg,.png" style="display: none;">
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.chatbot-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 1050;
+    font-family: inherit;
+}
+
+.chatbot-toggle {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    border: none;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.chatbot-toggle:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 25px rgba(99, 102, 241, 0.5);
+}
+
+.chatbot-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: #ef4444;
+    color: white;
+    font-size: 12px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.chatbot-window {
+    position: absolute;
+    bottom: 70px;
+    right: 0;
+    width: 380px;
+    height: 520px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.chatbot-header {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white;
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.chatbot-close {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+    opacity: 0.8;
+    transition: opacity 0.2s;
+}
+
+.chatbot-close:hover {
+    opacity: 1;
+}
+
+.chatbot-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    background: #f8fafc;
+}
+
+.chat-message {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.chat-message.user {
+    flex-direction: row-reverse;
+}
+
+.message-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.chat-message.bot .message-avatar {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white;
+}
+
+.chat-message.user .message-avatar {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+.message-content {
+    max-width: 80%;
+    padding: 10px 14px;
+    border-radius: 16px;
+}
+
+.chat-message.bot .message-content {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px 16px 16px 4px;
+}
+
+.chat-message.user .message-content {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white;
+    border-radius: 16px 16px 4px 16px;
+}
+
+.message-content p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.message-content ul {
+    font-size: 13px;
+    padding-left: 20px;
+    margin: 8px 0;
+}
+
+/* Quick Actions Styles */
+.quick-actions {
+    padding: 8px 0;
+}
+
+.quick-actions-label {
+    font-size: 12px;
+    color: #6b7280;
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+
+.quick-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+
+.quick-action-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 13px;
+    color: #374151;
+}
+
+.quick-action-btn:hover {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white;
+    border-color: transparent;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+
+.quick-action-btn i {
+    font-size: 14px;
+    width: 18px;
+    text-align: center;
+}
+
+.chatbot-input {
+    padding: 12px;
+    background: white;
+    border-top: 1px solid #e5e7eb;
+}
+
+.chatbot-input .input-group {
+    border-radius: 24px;
+    overflow: hidden;
+}
+
+.chatbot-input .form-control {
+    border: 1px solid #e5e7eb;
+    border-radius: 24px 0 0 24px;
+    padding: 10px 16px;
+}
+
+.chatbot-input .form-control:focus {
+    box-shadow: none;
+    border-color: var(--primary-color, #4f46e5);
+}
+
+.chatbot-input .btn {
+    border-radius: 0;
+}
+
+.chatbot-input .btn:last-child {
+    border-radius: 0 24px 24px 0;
+}
+
+.typing-indicator {
+    display: flex;
+    gap: 4px;
+    padding: 8px 0;
+}
+
+.typing-indicator span {
+    width: 8px;
+    height: 8px;
+    background: #9ca3af;
+    border-radius: 50%;
+    animation: typing-bounce 1.4s infinite;
+}
+
+.typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+.typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes typing-bounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-8px); }
+}
+
+@media (max-width: 480px) {
+    .chatbot-window {
+        width: calc(100vw - 32px);
+        height: calc(100vh - 120px);
+        right: -8px;
+    }
+    
+    .quick-actions-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const toggle = document.getElementById('chatbot-toggle');
+    const window_ = document.getElementById('chatbot-window');
+    const closeBtn = document.getElementById('chatbot-close');
+    const form = document.getElementById('chatbot-form');
+    const input = document.getElementById('chatbot-input');
+    const messages = document.getElementById('chatbot-messages');
+    const uploadBtn = document.getElementById('upload-doc-btn');
+    const fileInput = document.getElementById('doc-upload-input');
+    const quickActions = document.getElementById('quick-actions');
+    
+    // Get CSRF token from the page
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || 
+                      document.querySelector('input[name="_csrf"]')?.value || '';
+
+    // Toggle chat window
+    toggle.addEventListener('click', () => {
+        const isOpen = window_.style.display !== 'none';
+        window_.style.display = isOpen ? 'none' : 'flex';
+        if (!isOpen) input.focus();
+    });
+
+    closeBtn.addEventListener('click', () => {
+        window_.style.display = 'none';
+    });
+
+    // Handle quick action button clicks
+    document.querySelectorAll('.quick-action-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const query = btn.dataset.query;
+            sendMessage(query);
+        });
+    });
+
+    // Handle document upload
+    uploadBtn.addEventListener('click', () => fileInput.click());
+    
+    fileInput.addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        addMessage(`📄 Uploading: ${file.name}`, 'user');
+        hideQuickActions();
+        addTypingIndicator();
+
+        const formData = new FormData();
+        formData.append('document', file);
+        formData.append('documentType', 'invoice');
+        formData.append('_csrf', csrfToken);
+
+        try {
+            const response = await fetch('/api/ai/upload-document', {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-Token': csrfToken
+                },
+                body: formData
+            });
+            
+            removeTypingIndicator();
+            
+            if (response.ok) {
+                const result = await response.json();
+                addMessage(`✅ Document processed! <a href="${result.reviewUrl}" target="_blank">Click here to review</a>.`, 'bot');
+            } else {
+                const error = await response.json();
+                addMessage(`❌ Error: ${error.message || 'Upload failed'}`, 'bot');
+            }
+        } catch (err) {
+            removeTypingIndicator();
+            console.error('Upload error:', err);
+            addMessage('❌ Upload failed. Please try again.', 'bot');
+        }
+        
+        fileInput.value = '';
+        showQuickActions();
+    });
+
+    // Handle chat form submit
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const text = input.value.trim();
+        if (!text) return;
+        input.value = '';
+        sendMessage(text);
+    });
+
+    // Send message function
+    async function sendMessage(text) {
+        addMessage(text, 'user');
+        hideQuickActions();
+        addTypingIndicator();
+
+        try {
+            const response = await fetch('/api/ai/chat', {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': csrfToken
+                },
+                body: JSON.stringify({ message: text })
+            });
+            
+            removeTypingIndicator();
+            
+            if (response.ok) {
+                const result = await response.json();
+                addMessage(result.reply || 'No response received', 'bot');
+            } else {
+                const errorData = await response.json().catch(() => ({}));
+                addMessage(`Error: ${errorData.message || 'Something went wrong'}`, 'bot');
+            }
+        } catch (err) {
+            removeTypingIndicator();
+            console.error('Chat error:', err);
+            addMessage('Connection error. Please try again.', 'bot');
+        }
+        
+        showQuickActions();
+    }
+
+    function addMessage(content, type) {
+        const div = document.createElement('div');
+        div.className = `chat-message ${type}`;
+        div.innerHTML = `
+            <div class="message-avatar"><i class="fas fa-${type === 'bot' ? 'robot' : 'user'}"></i></div>
+            <div class="message-content"><p>${content}</p></div>
+        `;
+        messages.appendChild(div);
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    function addTypingIndicator() {
+        const div = document.createElement('div');
+        div.className = 'chat-message bot';
+        div.id = 'typing-indicator';
+        div.innerHTML = `
+            <div class="message-avatar"><i class="fas fa-robot"></i></div>
+            <div class="message-content">
+                <div class="typing-indicator"><span></span><span></span><span></span></div>
+            </div>
+        `;
+        messages.appendChild(div);
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    function removeTypingIndicator() {
+        const indicator = document.getElementById('typing-indicator');
+        if (indicator) indicator.remove();
+    }
+
+    function hideQuickActions() {
+        if (quickActions) quickActions.style.display = 'none';
+    }
+
+    function showQuickActions() {
+        if (quickActions) quickActions.style.display = 'block';
+    }
+});
+</script>

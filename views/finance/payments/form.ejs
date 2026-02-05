@@ -1,0 +1,231 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0">Record Payment</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/finance">Finance</a></li>
+                    <li class="breadcrumb-item"><a href="/finance/payments">Payments</a></li>
+                    <li class="breadcrumb-item active">Record</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    
+    <form action="/finance/payments" method="POST" class="needs-validation" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Invoice Selection -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-file-invoice me-2"></i>Invoice</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Select Invoice <span class="text-danger">*</span></label>
+                            <select class="form-select" name="invoiceId" id="invoiceId" required>
+                                <option value="">-- Select Invoice --</option>
+                                <% if (typeof invoices !== 'undefined') { %>
+                                    <% invoices.forEach(inv => { %>
+                                        <option value="<%= inv.id %>" 
+                                                data-customer="<%= inv.customer ? inv.customer.name : '' %>"
+                                                data-total="<%= inv.totalAmount %>"
+                                                data-balance="<%= inv.balanceDue %>"
+                                                <%= (typeof selectedInvoiceId !== 'undefined' && selectedInvoiceId === inv.id) ? 'selected' : '' %>>
+                                            <%= inv.invoiceNumber %> - <%= inv.customer ? inv.customer.name : 'Unknown' %> 
+                                            (Balance: ₹<%= parseFloat(inv.balanceDue || 0).toLocaleString('en-IN') %>)
+                                        </option>
+                                    <% }); %>
+                                <% } %>
+                            </select>
+                        </div>
+                        
+                        <div id="invoiceDetails" class="alert alert-light border" style="display: none;">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <strong>Customer:</strong><br>
+                                    <span id="customerName">-</span>
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>Invoice Total:</strong><br>
+                                    <span id="invoiceTotal">₹0.00</span>
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>Balance Due:</strong><br>
+                                    <span id="balanceDue" class="text-danger">₹0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Payment Details -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-money-bill me-2"></i>Payment Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Amount (₹) <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control form-control-lg" name="amount" id="amountInput"
+                                       step="0.01" min="0.01" required placeholder="0.00">
+                                <div class="form-text">
+                                    <a href="#" onclick="payFullBalance(); return false;">Pay Full Balance</a>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Payment Date <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control form-control-lg" name="paymentDate" required
+                                       value="<%= new Date().toISOString().split('T')[0] %>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Payment Method <span class="text-danger">*</span></label>
+                                <select class="form-select" name="paymentMethod" required>
+                                    <option value="bank_transfer">Bank Transfer</option>
+                                    <option value="cash">Cash</option>
+                                    <option value="cheque">Cheque</option>
+                                    <option value="upi">UPI</option>
+                                    <option value="card">Credit/Debit Card</option>
+                                    <option value="wallet">Digital Wallet</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Reference Number</label>
+                                <input type="text" class="form-control" name="referenceNumber"
+                                       placeholder="Transaction ID, Cheque No., etc.">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Bank Details (for bank transfer) -->
+                <div class="card mb-4" id="bankDetailsCard">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-university me-2"></i>Bank Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Bank Name</label>
+                                <input type="text" class="form-control" name="bankName">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Account Number</label>
+                                <input type="text" class="form-control" name="bankAccountNumber">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Notes -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-sticky-note me-2"></i>Notes</h5>
+                    </div>
+                    <div class="card-body">
+                        <textarea class="form-control" name="notes" rows="3" placeholder="Internal notes about this payment"></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Summary -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-calculator me-2"></i>Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>Payment Amount</span>
+                            <strong class="h4 text-success" id="summaryAmount">₹0.00</strong>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Invoice Balance</span>
+                            <span id="summaryBalance">₹0.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted">Remaining After Payment</span>
+                            <span id="summaryRemaining">₹0.00</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Actions -->
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="fas fa-check me-2"></i>Record Payment
+                    </button>
+                    <a href="/finance/payments" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+let currentBalance = 0;
+
+document.getElementById('invoiceId').addEventListener('change', function() {
+    const option = this.options[this.selectedIndex];
+    const details = document.getElementById('invoiceDetails');
+    
+    if (this.value) {
+        document.getElementById('customerName').textContent = option.dataset.customer || '-';
+        document.getElementById('invoiceTotal').textContent = '₹' + parseFloat(option.dataset.total || 0).toLocaleString('en-IN');
+        document.getElementById('balanceDue').textContent = '₹' + parseFloat(option.dataset.balance || 0).toLocaleString('en-IN');
+        document.getElementById('summaryBalance').textContent = '₹' + parseFloat(option.dataset.balance || 0).toLocaleString('en-IN');
+        currentBalance = parseFloat(option.dataset.balance || 0);
+        details.style.display = 'block';
+        updateSummary();
+    } else {
+        details.style.display = 'none';
+        currentBalance = 0;
+    }
+});
+
+document.getElementById('amountInput').addEventListener('input', updateSummary);
+
+function updateSummary() {
+    const amount = parseFloat(document.getElementById('amountInput').value) || 0;
+    const remaining = Math.max(0, currentBalance - amount);
+    
+    document.getElementById('summaryAmount').textContent = '₹' + amount.toLocaleString('en-IN', {minimumFractionDigits: 2});
+    document.getElementById('summaryRemaining').textContent = '₹' + remaining.toLocaleString('en-IN', {minimumFractionDigits: 2});
+    document.getElementById('summaryRemaining').className = remaining > 0 ? 'text-warning' : 'text-success';
+}
+
+function payFullBalance() {
+    document.getElementById('amountInput').value = currentBalance.toFixed(2);
+    updateSummary();
+}
+
+// Show/hide bank details based on payment method
+document.querySelector('[name="paymentMethod"]').addEventListener('change', function() {
+    document.getElementById('bankDetailsCard').style.display = 
+        ['bank_transfer', 'cheque'].includes(this.value) ? 'block' : 'none';
+});
+
+// Trigger initial load if invoice is pre-selected
+document.getElementById('invoiceId').dispatchEvent(new Event('change'));
+
+// Validation
+(function() {
+    'use strict';
+    const forms = document.querySelectorAll('.needs-validation');
+    Array.prototype.slice.call(forms).forEach(function(form) {
+        form.addEventListener('submit', function(event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+})();
+</script>

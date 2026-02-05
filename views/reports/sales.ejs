@@ -1,0 +1,87 @@
+<div class="container-fluid py-4">
+    <div class="page-header d-print-none">
+        <div>
+            <h1 class="h3 mb-0">Sales Reports</h1>
+            <p class="text-muted mb-0">Sales performance analytics and metrics</p>
+        </div>
+        <div>
+            <button onclick="window.print()" class="btn btn-outline-secondary">
+                <i class="fas fa-print me-2"></i>Print Report
+            </button>
+        </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm border-start border-4 border-primary">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase mb-2">Total Leads</h6>
+                    <h3 class="mb-0">0</h3>
+                    <small class="text-muted">This month</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm border-start border-4 border-info">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase mb-2">Open Opportunities</h6>
+                    <h3 class="mb-0">0</h3>
+                    <small class="text-muted">In pipeline</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm border-start border-4 border-success">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase mb-2">Closed Won</h6>
+                    <h3 class="mb-0">₹0</h3>
+                    <small class="text-muted">Revenue this month</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm border-start border-4 border-warning">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase mb-2">Conversion Rate</h6>
+                    <h3 class="mb-0">0%</h3>
+                    <small class="text-muted">Lead to customer</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-transparent">
+            <h5 class="card-title mb-0">Sales Pipeline</h5>
+        </div>
+        <div class="card-body">
+            <canvas id="salesChart" height="100"></canvas>
+        </div>
+    </div>
+
+    <!-- Info -->
+    <div class="alert alert-light border small text-muted">
+        <i class="fas fa-info-circle me-2"></i>
+        Sales data is aggregated from Leads, Opportunities, and Sales Orders modules.
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    new Chart(document.getElementById('salesChart'), {
+        type: 'funnel',
+        data: {
+            labels: ['Leads', 'Qualified', 'Proposal', 'Negotiation', 'Won'],
+            datasets: [{
+                data: [100, 60, 40, 20, 10],
+                backgroundColor: ['#0d6efd', '#0dcaf0', '#ffc107', '#fd7e14', '#198754']
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } }
+        }
+    });
+</script>

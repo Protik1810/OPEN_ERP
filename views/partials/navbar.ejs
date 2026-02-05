@@ -1,0 +1,140 @@
+<nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container-fluid">
+        <button class="btn btn-link link-dark sidebar-toggle-mobile d-lg-none" id="sidebarToggleMobile">
+            <i class="fas fa-bars"></i>
+        </button>
+        
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="d-none d-md-block">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="/dashboard" class="text-decoration-none">Home</a></li>
+                <% if (typeof breadcrumbs !== 'undefined') { %>
+                    <% breadcrumbs.forEach((crumb, index) => { %>
+                        <% if (index === breadcrumbs.length - 1) { %>
+                            <li class="breadcrumb-item active"><%= crumb.title %></li>
+                        <% } else { %>
+                            <li class="breadcrumb-item"><a href="<%= crumb.url %>" class="text-decoration-none"><%= crumb.title %></a></li>
+                        <% } %>
+                    <% }); %>
+                <% } %>
+            </ol>
+        </nav>
+
+        <!-- Top Search Bar -->
+        <form class="d-none d-md-flex mx-4 flex-grow-1" style="max-width: 400px;">
+            <div class="input-group">
+                <span class="input-group-text bg-light border-end-0 text-muted">
+                    <i class="fas fa-search"></i>
+                </span>
+                <input class="form-control bg-light border-start-0 ps-0" type="search" placeholder="Search..." aria-label="Search">
+            </div>
+        </form>
+
+        
+        <!-- Right side -->
+        <ul class="navbar-nav ms-auto align-items-center">
+            <!-- Notifications -->
+            <li class="nav-item dropdown me-3">
+                <a class="nav-link text-secondary position-relative" href="#" id="notificationsDropdown" data-bs-toggle="dropdown">
+                    <i class="fas fa-bell fa-lg"></i>
+                    <% if (typeof unreadNotificationCount !== 'undefined' && unreadNotificationCount > 0) { %>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">
+                            <%= unreadNotificationCount > 99 ? '99+' : unreadNotificationCount %>
+                        </span>
+                    <% } %>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end notification-dropdown shadow-sm border-0" style="min-width: 320px; max-height: 400px; overflow-y: auto;">
+                    <li class="dropdown-header fw-bold d-flex justify-content-between align-items-center">
+                        <span>Notifications</span>
+                        <% if (typeof unreadNotificationCount !== 'undefined' && unreadNotificationCount > 0) { %>
+                            <a href="/notifications/mark-all-read" class="small text-decoration-none">Mark all read</a>
+                        <% } %>
+                    </li>
+                    
+                    <% if (typeof notifications !== 'undefined' && notifications && notifications.length > 0) { %>
+                        <% notifications.forEach(notification => { %>
+                            <li>
+                                <a class="dropdown-item py-2 border-bottom" href="<%= notification.link || '#' %>">
+                                    <div class="d-flex align-items-start">
+                                        <div class="bg-<%= notification.type || 'primary' %>-light rounded-circle p-2 me-3 text-<%= notification.type || 'primary' %> mt-1">
+                                            <i class="fas fa-<%= notification.type === 'danger' ? 'exclamation-circle' : (notification.type === 'success' ? 'check-circle' : 'info-circle') %>"></i>
+                                        </div>
+                                        <div class="flex-grow-1" style="white-space: normal;">
+                                            <div class="small fw-bold mb-1"><%= notification.title %></div>
+                                            <div class="text-muted small mb-1"><%= notification.message %></div>
+                                            <div class="text-muted" style="font-size: 0.7rem;">
+                                                <i class="far fa-clock me-1"></i><%= new Date(notification.createdAt).toLocaleString() %>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
+                            </li>
+                        <% }); %>
+                    <% } else { %>
+                        <li><div class="dropdown-item py-4 text-center text-muted small">No new notifications</div></li>
+                    <% } %>
+                    
+                    <li><hr class="dropdown-divider m-0"></li>
+                    <li><a class="dropdown-item text-center small text-primary fw-bold py-2" href="/notifications">View All Notifications</a></li>
+                </ul>
+            </li>
+            
+            <!-- User Menu -->
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" data-bs-toggle="dropdown">
+                    <div class="user-avatar me-2">
+                        <% if (typeof user !== 'undefined' && user.avatar) { %>
+                            <img src="<%= user.avatar %>" alt="Avatar" class="rounded-circle" width="32" height="32">
+                        <% } else { %>
+                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                                <span class="fw-bold"><%= typeof user !== 'undefined' ? user.firstName.charAt(0) : 'U' %></span>
+                            </div>
+                        <% } %>
+                    </div>
+                    <span class="user-name d-none d-md-inline fw-medium text-dark">
+                        <%= typeof user !== 'undefined' ? user.firstName : 'User' %>
+                    </span>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+                    <li class="dropdown-header">
+                        <div class="fw-bold text-dark"><%= typeof user !== 'undefined' ? user.firstName + ' ' + user.lastName : 'User' %></div>
+                        <small class="text-muted"><%= typeof user !== 'undefined' ? user.email : '' %></small>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="/auth/profile"><i class="fas fa-user me-2 text-secondary"></i> My Profile</a></li>
+                    
+                    <% if (typeof hasEmployeeRecord !== 'undefined' && hasEmployeeRecord) { %>
+                        <% if (typeof todayAttendance !== 'undefined' && todayAttendance && !todayAttendance.clockOut) { %>
+                            <li>
+                                <form action="/hr/attendance/clock-out" method="POST" class="d-inline">
+                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                    <button type="submit" class="dropdown-item text-warning fw-bold">
+                                        <i class="fas fa-sign-out-alt me-2"></i> Clock Out 
+                                        <span class="badge bg-warning text-dark ms-2"><%= todayAttendance.clockIn.slice(0, 5) %></span>
+                                    </button>
+                                </form>
+                            </li>
+                        <% } else if (typeof todayAttendance === 'undefined' || !todayAttendance) { %>
+                            <li>
+                                <form action="/hr/attendance/clock-in" method="POST" class="d-inline">
+                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                    <button type="submit" class="dropdown-item text-success fw-bold">
+                                        <i class="fas fa-sign-in-alt me-2"></i> Clock In Now
+                                    </button>
+                                </form>
+                            </li>
+                        <% } else { %>
+                             <li><div class="dropdown-item text-muted"><i class="fas fa-check-circle me-2"></i> Shift Complete</div></li>
+                        <% } %>
+                        <li><hr class="dropdown-divider"></li>
+                    <% } %>
+
+                    <li><a class="dropdown-item" href="/hr/attendance"><i class="fas fa-clock me-2 text-secondary"></i> Time & Attendance</a></li>
+                    <li><a class="dropdown-item" href="/settings"><i class="fas fa-cog me-2 text-secondary"></i> Settings</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item text-danger" href="/auth/logout"><i class="fas fa-sign-out-alt me-2"></i> Logout</a></li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+</nav>

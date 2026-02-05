@@ -1,0 +1,138 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0">Leads</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/sales">Sales</a></li>
+                    <li class="breadcrumb-item active">Leads</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="/sales/leads/new" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Add Lead
+        </a>
+    </div>
+    
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" class="form-control" name="search" placeholder="Search by name, email, company..." 
+                           value="<%= typeof search !== 'undefined' ? search : '' %>">
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" name="status">
+                        <option value="">All Status</option>
+                        <% if (typeof statuses !== 'undefined') { %>
+                            <% statuses.forEach(s => { %>
+                                <option value="<%= s %>" <%= status === s ? 'selected' : '' %>><%= s.charAt(0).toUpperCase() + s.slice(1) %></option>
+                            <% }); %>
+                        <% } %>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-search me-1"></i>Filter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Leads Table -->
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Name</th>
+                            <th>Company</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Source</th>
+                            <th>Status</th>
+                            <th width="100">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (typeof leads !== 'undefined' && leads.length > 0) { %>
+                            <% 
+                            const statusColors = {
+                                new: 'primary',
+                                contacted: 'info',
+                                qualified: 'success',
+                                unqualified: 'secondary',
+                                nurturing: 'warning',
+                                won: 'success',
+                                lost: 'danger'
+                            };
+                            leads.forEach(lead => { 
+                            %>
+                            <tr>
+                                <td>
+                                    <a href="/sales/leads/<%= lead.id %>" class="fw-semibold text-decoration-none">
+                                        <%= lead.firstName %> <%= lead.lastName %>
+                                    </a>
+                                </td>
+                                <td><%= lead.company || '-' %></td>
+                                <td><a href="mailto:<%= lead.email %>"><%= lead.email %></a></td>
+                                <td><%= lead.phone || lead.mobile || '-' %></td>
+                                <td><span class="badge bg-light text-dark"><%= lead.source || '-' %></span></td>
+                                <td>
+                                    <span class="badge bg-<%= statusColors[lead.status] || 'secondary' %>">
+                                        <%= lead.status ? lead.status.charAt(0).toUpperCase() + lead.status.slice(1) : 'New' %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="/sales/leads/<%= lead.id %>" class="btn btn-outline-primary" title="View">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="/sales/leads/<%= lead.id %>/edit" class="btn btn-outline-secondary" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <i class="fas fa-user-tag fa-3x text-muted mb-3"></i>
+                                    <p class="text-muted mb-3">No leads found</p>
+                                    <a href="/sales/leads/new" class="btn btn-primary">
+                                        <i class="fas fa-plus me-2"></i>Add Your First Lead
+                                    </a>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <% if (typeof totalPages !== 'undefined' && totalPages > 1) { %>
+        <div class="card-footer">
+            <nav>
+                <ul class="pagination mb-0 justify-content-center">
+                    <li class="page-item <%= currentPage <= 1 ? 'disabled' : '' %>">
+                        <a class="page-link" href="?page=<%= currentPage - 1 %>&status=<%= status %>&search=<%= search %>">Previous</a>
+                    </li>
+                    <% for (let i = 1; i <= totalPages; i++) { %>
+                        <li class="page-item <%= i === currentPage ? 'active' : '' %>">
+                            <a class="page-link" href="?page=<%= i %>&status=<%= status %>&search=<%= search %>"><%= i %></a>
+                        </li>
+                    <% } %>
+                    <li class="page-item <%= currentPage >= totalPages ? 'disabled' : '' %>">
+                        <a class="page-link" href="?page=<%= currentPage + 1 %>&status=<%= status %>&search=<%= search %>">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+        <% } %>
+    </div>
+</div>

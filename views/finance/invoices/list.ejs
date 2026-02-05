@@ -1,0 +1,151 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0">Invoices</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/finance">Finance</a></li>
+                    <li class="breadcrumb-item active">Invoices</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="/finance/invoices/new" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>New Invoice
+        </a>
+    </div>
+    
+    <!-- Status Tabs -->
+    <ul class="nav nav-pills mb-4">
+        <li class="nav-item">
+            <a class="nav-link <%= !query || !query.status ? 'active' : '' %>" href="/finance/invoices">All</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link <%= query && query.status === 'draft' ? 'active' : '' %>" href="/finance/invoices?status=draft">Draft</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link <%= query && query.status === 'pending' ? 'active' : '' %>" href="/finance/invoices?status=pending">Pending</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link <%= query && query.status === 'paid' ? 'active' : '' %>" href="/finance/invoices?status=paid">Paid</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link <%= query && query.status === 'overdue' ? 'active' : '' %>" href="/finance/invoices?status=overdue">
+                Overdue <% if (typeof overdueCount !== 'undefined' && overdueCount > 0) { %><span class="badge bg-danger"><%= overdueCount %></span><% } %>
+            </a>
+        </li>
+    </ul>
+    
+    <!-- Invoices Table -->
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0" id="invoicesTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Invoice #</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Due Date</th>
+                            <th class="text-end">Amount</th>
+                            <th class="text-end">Balance</th>
+                            <th>Status</th>
+                            <th width="140">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (typeof invoices !== 'undefined' && invoices.length > 0) { %>
+                            <% invoices.forEach(invoice => { %>
+                            <tr>
+                                <td>
+                                    <a href="/finance/invoices/<%= invoice.id %>" class="fw-semibold">
+                                        <%= invoice.invoiceNumber %>
+                                    </a>
+                                </td>
+                                <td>
+                                    <% if (invoice.customer) { %>
+                                        <a href="/finance/customers/<%= invoice.customer.id %>"><%= invoice.customer.name %></a>
+                                    <% } else { %>
+                                        -
+                                    <% } %>
+                                </td>
+                                <td><%= new Date(invoice.invoiceDate).toLocaleDateString('en-IN') %></td>
+                                <td>
+                                    <% const dueDate = new Date(invoice.dueDate); 
+                                       const isOverdue = dueDate < new Date() && invoice.status !== 'paid'; %>
+                                    <span class="<%= isOverdue ? 'text-danger' : '' %>">
+                                        <%= dueDate.toLocaleDateString('en-IN') %>
+                                    </span>
+                                </td>
+                                <td class="text-end">₹<%= parseFloat(invoice.totalAmount || 0).toLocaleString('en-IN') %></td>
+                                <td class="text-end">
+                                    <% const balance = parseFloat(invoice.balanceDue || 0); %>
+                                    <span class="<%= balance > 0 ? 'text-danger' : 'text-success' %>">
+                                        ₹<%= balance.toLocaleString('en-IN') %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <% const statusColors = { draft: 'secondary', pending: 'warning', sent: 'info', partially_paid: 'primary', paid: 'success', overdue: 'danger', cancelled: 'dark' }; %>
+                                    <span class="badge bg-<%= statusColors[invoice.status] || 'secondary' %>">
+                                        <%= invoice.status.replace('_', ' ') %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="/finance/invoices/<%= invoice.id %>" class="btn btn-outline-primary" title="View">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <% if (invoice.status === 'draft') { %>
+                                        <a href="/finance/invoices/<%= invoice.id %>/edit" class="btn btn-outline-secondary" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <% } %>
+                                        <% if (invoice.status !== 'paid' && invoice.status !== 'cancelled') { %>
+                                        <a href="/finance/payments/new?invoiceId=<%= invoice.id %>" class="btn btn-outline-success" title="Record Payment">
+                                            <i class="fas fa-money-bill"></i>
+                                        </a>
+                                        <% } %>
+                                        <a href="/finance/invoices/<%= invoice.id %>/pdf" class="btn btn-outline-info" title="Download PDF" target="_blank">
+                                            <i class="fas fa-file-pdf"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="8" class="text-center py-5">
+                                    <i class="fas fa-file-invoice fa-3x text-muted mb-3"></i>
+                                    <p class="text-muted mb-3">No invoices found</p>
+                                    <a href="/finance/invoices/new" class="btn btn-primary">
+                                        <i class="fas fa-plus me-2"></i>Create Your First Invoice
+                                    </a>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <% if (typeof totalPages !== 'undefined' && totalPages > 1) { %>
+        <div class="card-footer">
+            <nav>
+                <ul class="pagination mb-0 justify-content-center">
+                    <li class="page-item <%= currentPage <= 1 ? 'disabled' : '' %>">
+                        <a class="page-link" href="?page=<%= currentPage - 1 %>&status=<%= query ? query.status : '' %>">Previous</a>
+                    </li>
+                    <% for (let i = 1; i <= totalPages; i++) { %>
+                        <li class="page-item <%= i === currentPage ? 'active' : '' %>">
+                            <a class="page-link" href="?page=<%= i %>&status=<%= query ? query.status : '' %>"><%= i %></a>
+                        </li>
+                    <% } %>
+                    <li class="page-item <%= currentPage >= totalPages ? 'disabled' : '' %>">
+                        <a class="page-link" href="?page=<%= currentPage + 1 %>&status=<%= query ? query.status : '' %>">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+        <% } %>
+    </div>
+</div>

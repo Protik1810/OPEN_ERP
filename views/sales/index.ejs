@@ -1,0 +1,211 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0">Sales & CRM</h1>
+            <p class="text-muted mb-0">Manage leads, opportunities, and sales orders</p>
+        </div>
+        <div class="btn-group">
+            <a href="/sales/leads/new" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>New Lead
+            </a>
+            <a href="/sales/orders/new" class="btn btn-outline-primary">
+                <i class="fas fa-shopping-cart me-2"></i>New Order
+            </a>
+        </div>
+    </div>
+    
+    <!-- KPI Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-primary bg-opacity-10 rounded-3 p-3">
+                                <i class="fas fa-user-plus fa-2x text-primary"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">Total Leads</h6>
+                            <h3 class="mb-0"><%= typeof stats !== 'undefined' ? stats.totalLeads : 0 %></h3>
+                            <small class="text-success"><i class="fas fa-arrow-up me-1"></i><%= typeof stats !== 'undefined' ? stats.newLeads : 0 %> new</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="/sales/leads" class="text-decoration-none small">View all leads <i class="fas fa-arrow-right ms-1"></i></a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-success bg-opacity-10 rounded-3 p-3">
+                                <i class="fas fa-funnel-dollar fa-2x text-success"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">Open Opportunities</h6>
+                            <h3 class="mb-0"><%= typeof stats !== 'undefined' ? stats.openOpportunities : 0 %></h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="/sales/opportunities" class="text-decoration-none small">View pipeline <i class="fas fa-arrow-right ms-1"></i></a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-info bg-opacity-10 rounded-3 p-3">
+                                <i class="fas fa-file-invoice fa-2x text-info"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">Monthly Orders</h6>
+                            <h3 class="mb-0"><%= typeof stats !== 'undefined' ? stats.monthlyOrders : 0 %></h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="/sales/orders" class="text-decoration-none small">View orders <i class="fas fa-arrow-right ms-1"></i></a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-warning bg-opacity-10 rounded-3 p-3">
+                                <i class="fas fa-rupee-sign fa-2x text-warning"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">Monthly Revenue</h6>
+                            <h3 class="mb-0">₹<%= typeof stats !== 'undefined' ? parseFloat(stats.monthlyRevenue || 0).toLocaleString('en-IN') : '0' %></h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="/sales/reports" class="text-decoration-none small">View reports <i class="fas fa-arrow-right ms-1"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions & Pipeline -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-transparent">
+                    <h5 class="card-title mb-0"><i class="fas fa-bolt me-2 text-warning"></i>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="/sales/leads/new" class="btn btn-outline-primary">
+                            <i class="fas fa-user-plus me-2"></i>Add New Lead
+                        </a>
+                        <a href="/sales/opportunities/new" class="btn btn-outline-success">
+                            <i class="fas fa-plus-circle me-2"></i>Create Opportunity
+                        </a>
+                        <a href="/sales/orders/new" class="btn btn-outline-info">
+                            <i class="fas fa-shopping-cart me-2"></i>New Sales Order
+                        </a>
+                        <a href="/finance/customers/new" class="btn btn-outline-secondary">
+                            <i class="fas fa-users me-2"></i>Add Customer
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-transparent">
+                    <h5 class="card-title mb-0"><i class="fas fa-chart-line me-2 text-primary"></i>Sales Pipeline</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="pipelineChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Module Navigation -->
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center py-4">
+                    <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-user-tag fa-2x text-primary"></i>
+                    </div>
+                    <h5>Leads</h5>
+                    <p class="text-muted small mb-3">Track and qualify potential customers from various sources</p>
+                    <a href="/sales/leads" class="btn btn-outline-primary">Manage Leads</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center py-4">
+                    <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-handshake fa-2x text-success"></i>
+                    </div>
+                    <h5>Opportunities</h5>
+                    <p class="text-muted small mb-3">Manage your sales pipeline and track deal progress</p>
+                    <a href="/sales/opportunities" class="btn btn-outline-success">View Pipeline</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center py-4">
+                    <div class="bg-info bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-file-invoice-dollar fa-2x text-info"></i>
+                    </div>
+                    <h5>Sales Orders</h5>
+                    <p class="text-muted small mb-3">Process and track customer orders through fulfillment</p>
+                    <a href="/sales/orders" class="btn btn-outline-info">View Orders</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const ctx = document.getElementById('pipelineChart').getContext('2d');
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: ['Qualification', 'Proposal', 'Negotiation', 'Closed Won', 'Closed Lost'],
+        datasets: [{
+            label: 'Opportunities',
+            data: [12, 8, 5, 15, 3],
+            backgroundColor: ['#0d6efd', '#6f42c1', '#ffc107', '#198754', '#dc3545']
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { display: false }
+        },
+        scales: {
+            y: { beginAtZero: true }
+        }
+    }
+});
+</script>

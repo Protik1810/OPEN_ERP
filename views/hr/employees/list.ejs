@@ -1,0 +1,165 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0">Employees</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/hr">HR</a></li>
+                    <li class="breadcrumb-item active">Employees</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="/hr/employees/new" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Add Employee
+        </a>
+    </div>
+    
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" class="form-control" name="search" placeholder="Search by name, email, ID..." 
+                           value="<%= typeof search !== 'undefined' ? search : '' %>">
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" name="department">
+                        <option value="">All Departments</option>
+                        <% if (typeof departments !== 'undefined') { %>
+                            <% departments.forEach(dept => { %>
+                                <option value="<%= dept.id %>"><%= dept.name %></option>
+                            <% }); %>
+                        <% } %>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select" name="status">
+                        <option value="">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                        <option value="probation">Probation</option>
+                        <option value="terminated">Terminated</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-search me-1"></i>Filter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Employees Table -->
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Employee</th>
+                            <th>Employee ID</th>
+                            <th>Department</th>
+                            <th>Designation</th>
+                            <th>Email</th>
+                            <th>Status</th>
+                            <th width="100">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (typeof employees !== 'undefined' && employees.length > 0) { %>
+                            <% 
+                            const statusColors = {
+                                active: 'success',
+                                inactive: 'secondary',
+                                probation: 'warning',
+                                terminated: 'danger',
+                                on_leave: 'info'
+                            };
+                            employees.forEach(emp => { 
+                            %>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-circle bg-primary text-white me-2">
+                                            <%= emp.firstName ? emp.firstName.charAt(0) : '' %><%= emp.lastName ? emp.lastName.charAt(0) : '' %>
+                                        </div>
+                                        <div>
+                                            <a href="/hr/employees/<%= emp.id %>" class="fw-semibold text-decoration-none">
+                                                <%= emp.firstName %> <%= emp.lastName %>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><code><%= emp.employeeId || '-' %></code></td>
+                                <td><%= emp.department ? emp.department.name : '-' %></td>
+                                <td><%= emp.designation || '-' %></td>
+                                <td><a href="mailto:<%= emp.email %>"><%= emp.email %></a></td>
+                                <td>
+                                    <span class="badge bg-<%= statusColors[emp.status] || 'secondary' %>">
+                                        <%= emp.status ? emp.status.charAt(0).toUpperCase() + emp.status.slice(1) : 'Active' %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="/hr/employees/<%= emp.id %>" class="btn btn-outline-primary" title="View">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="/hr/employees/<%= emp.id %>/edit" class="btn btn-outline-secondary" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                                    <p class="text-muted mb-3">No employees found</p>
+                                    <a href="/hr/employees/new" class="btn btn-primary">
+                                        <i class="fas fa-plus me-2"></i>Add Your First Employee
+                                    </a>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <% if (typeof totalPages !== 'undefined' && totalPages > 1) { %>
+        <div class="card-footer">
+            <nav>
+                <ul class="pagination mb-0 justify-content-center">
+                    <li class="page-item <%= currentPage <= 1 ? 'disabled' : '' %>">
+                        <a class="page-link" href="?page=<%= currentPage - 1 %>">Previous</a>
+                    </li>
+                    <% for (let i = 1; i <= totalPages; i++) { %>
+                        <li class="page-item <%= i === currentPage ? 'active' : '' %>">
+                            <a class="page-link" href="?page=<%= i %>"><%= i %></a>
+                        </li>
+                    <% } %>
+                    <li class="page-item <%= currentPage >= totalPages ? 'disabled' : '' %>">
+                        <a class="page-link" href="?page=<%= currentPage + 1 %>">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+        <% } %>
+    </div>
+</div>
+
+<style>
+.avatar-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+</style>

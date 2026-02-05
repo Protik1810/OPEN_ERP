@@ -1,0 +1,158 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0">Opportunities</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/sales">Sales</a></li>
+                    <li class="breadcrumb-item active">Opportunities</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="/sales/opportunities/new" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Add Opportunity
+        </a>
+    </div>
+    
+    <!-- Pipeline Summary -->
+    <% if (typeof pipeline !== 'undefined' && pipeline.length > 0) { %>
+    <div class="row g-3 mb-4">
+        <% 
+        const stageColors = {
+            qualification: 'primary',
+            proposal: 'info',
+            negotiation: 'warning',
+            closed_won: 'success',
+            closed_lost: 'danger'
+        };
+        pipeline.forEach(stage => { 
+        %>
+        <div class="col">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body py-3">
+                    <span class="badge bg-<%= stageColors[stage.stage] || 'secondary' %> mb-2"><%= stage.get('count') %></span>
+                    <h6 class="mb-1"><%= stage.stage ? stage.stage.replace('_', ' ').toUpperCase() : '-' %></h6>
+                    <small class="text-muted">₹<%= parseFloat(stage.get('total') || 0).toLocaleString('en-IN') %></small>
+                </div>
+            </div>
+        </div>
+        <% }); %>
+    </div>
+    <% } %>
+    
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-3">
+                    <select class="form-select" name="stage">
+                        <option value="">All Stages</option>
+                        <option value="qualification" <%= stage === 'qualification' ? 'selected' : '' %>>Qualification</option>
+                        <option value="proposal" <%= stage === 'proposal' ? 'selected' : '' %>>Proposal</option>
+                        <option value="negotiation" <%= stage === 'negotiation' ? 'selected' : '' %>>Negotiation</option>
+                        <option value="closed_won" <%= stage === 'closed_won' ? 'selected' : '' %>>Closed Won</option>
+                        <option value="closed_lost" <%= stage === 'closed_lost' ? 'selected' : '' %>>Closed Lost</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-filter me-1"></i>Filter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Opportunities Table -->
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Opportunity</th>
+                            <th>Customer</th>
+                            <th>Stage</th>
+                            <th class="text-end">Amount</th>
+                            <th>Probability</th>
+                            <th>Expected Close</th>
+                            <th width="80">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (typeof opportunities !== 'undefined' && opportunities.length > 0) { %>
+                            <% 
+                            const stageColors = {
+                                qualification: 'primary',
+                                proposal: 'info',
+                                negotiation: 'warning',
+                                closed_won: 'success',
+                                closed_lost: 'danger'
+                            };
+                            opportunities.forEach(opp => { 
+                            %>
+                            <tr>
+                                <td>
+                                    <a href="/sales/opportunities/<%= opp.id %>" class="fw-semibold text-decoration-none">
+                                        <%= opp.name %>
+                                    </a>
+                                </td>
+                                <td><%= opp.customer ? opp.customer.name : (opp.lead ? opp.lead.company : '-') %></td>
+                                <td>
+                                    <span class="badge bg-<%= stageColors[opp.stage] || 'secondary' %>">
+                                        <%= opp.stage ? opp.stage.replace('_', ' ').toUpperCase() : '-' %>
+                                    </span>
+                                </td>
+                                <td class="text-end">₹<%= parseFloat(opp.amount || 0).toLocaleString('en-IN') %></td>
+                                <td>
+                                    <div class="progress" style="height: 6px; width: 60px;">
+                                        <div class="progress-bar" style="width: <%= opp.probability || 0 %>%"></div>
+                                    </div>
+                                    <small><%= opp.probability || 0 %>%</small>
+                                </td>
+                                <td><%= opp.expectedCloseDate ? new Date(opp.expectedCloseDate).toLocaleDateString('en-IN') : '-' %></td>
+                                <td>
+                                    <a href="/sales/opportunities/<%= opp.id %>" class="btn btn-sm btn-outline-primary" title="View">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <i class="fas fa-handshake fa-3x text-muted mb-3"></i>
+                                    <p class="text-muted mb-3">No opportunities found</p>
+                                    <a href="/sales/opportunities/new" class="btn btn-primary">
+                                        <i class="fas fa-plus me-2"></i>Create Your First Opportunity
+                                    </a>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <% if (typeof totalPages !== 'undefined' && totalPages > 1) { %>
+        <div class="card-footer">
+            <nav>
+                <ul class="pagination mb-0 justify-content-center">
+                    <li class="page-item <%= currentPage <= 1 ? 'disabled' : '' %>">
+                        <a class="page-link" href="?page=<%= currentPage - 1 %>&stage=<%= stage %>">Previous</a>
+                    </li>
+                    <% for (let i = 1; i <= totalPages; i++) { %>
+                        <li class="page-item <%= i === currentPage ? 'active' : '' %>">
+                            <a class="page-link" href="?page=<%= i %>&stage=<%= stage %>"><%= i %></a>
+                        </li>
+                    <% } %>
+                    <li class="page-item <%= currentPage >= totalPages ? 'disabled' : '' %>">
+                        <a class="page-link" href="?page=<%= currentPage + 1 %>&stage=<%= stage %>">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+        <% } %>
+    </div>
+</div>

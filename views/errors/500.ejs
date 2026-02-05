@@ -1,0 +1,13 @@
+<div class="text-center text-white">
+    <h1 class="display-1 fw-bold">500</h1>
+    <h2 class="mb-4">Server Error</h2>
+    <p class="lead mb-4"><%= typeof message !== 'undefined' ? message : 'Something went wrong. Please try again later.' %></p>
+    <% if (typeof error !== 'undefined' && error.stack) { %>
+        <pre class="text-start bg-dark p-3 rounded mt-4" style="max-height: 200px; overflow: auto; font-size: 12px;">
+<%= error.stack %>
+        </pre>
+    <% } %>
+    <a href="/dashboard" class="btn btn-light btn-lg mt-3">
+        <i class="fas fa-home me-2"></i>Back to Dashboard
+    </a>
+</div>

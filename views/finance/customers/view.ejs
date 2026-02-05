@@ -1,0 +1,278 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0"><%= customer.name %></h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/finance">Finance</a></li>
+                    <li class="breadcrumb-item"><a href="/finance/customers">Customers</a></li>
+                    <li class="breadcrumb-item active"><%= customer.customerCode || customer.name %></li>
+                </ol>
+            </nav>
+        </div>
+        <div>
+            <a href="/finance/invoices/new?customerId=<%= customer.id %>" class="btn btn-success me-2">
+                <i class="fas fa-file-invoice me-2"></i>New Invoice
+            </a>
+            <a href="/finance/customers/<%= customer.id %>/edit" class="btn btn-primary">
+                <i class="fas fa-edit me-2"></i>Edit
+            </a>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Customer Details -->
+        <div class="col-lg-4">
+            <!-- Profile Card -->
+            <div class="card mb-4">
+                <div class="card-body text-center">
+                    <div class="avatar-lg bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px; font-size: 2rem;">
+                        <%= customer.name.charAt(0).toUpperCase() %>
+                    </div>
+                    <h4 class="mb-1"><%= customer.name %></h4>
+                    <p class="text-muted mb-3"><%= customer.customerCode || 'No code assigned' %></p>
+                    <span class="badge bg-<%= customer.isActive ? 'success' : 'secondary' %> px-3 py-2">
+                        <%= customer.isActive ? 'Active' : 'Inactive' %>
+                    </span>
+                </div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex align-items-center">
+                        <i class="fas fa-envelope text-muted me-3"></i>
+                        <a href="mailto:<%= customer.email %>"><%= customer.email || '-' %></a>
+                    </li>
+                    <li class="list-group-item d-flex align-items-center">
+                        <i class="fas fa-phone text-muted me-3"></i>
+                        <a href="tel:<%= customer.phone %>"><%= customer.phone || '-' %></a>
+                    </li>
+                    <li class="list-group-item d-flex align-items-center">
+                        <i class="fas fa-globe text-muted me-3"></i>
+                        <% if (customer.website) { %>
+                            <a href="<%= customer.website %>" target="_blank"><%= customer.website %></a>
+                        <% } else { %>
+                            -
+                        <% } %>
+                    </li>
+                    <li class="list-group-item d-flex align-items-center">
+                        <i class="fas fa-user text-muted me-3"></i>
+                        <%= customer.contactPerson || '-' %>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- Financial Summary -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Financial Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Outstanding Balance</span>
+                        <strong class="<%= parseFloat(customer.outstandingBalance || 0) > 0 ? 'text-danger' : 'text-success' %>">
+                            ₹<%= parseFloat(customer.outstandingBalance || 0).toLocaleString('en-IN') %>
+                        </strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Credit Limit</span>
+                        <strong>₹<%= parseFloat(customer.creditLimit || 0).toLocaleString('en-IN') %></strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Available Credit</span>
+                        <% const available = (customer.creditLimit || 0) - (customer.outstandingBalance || 0); %>
+                        <strong class="<%= available < 0 ? 'text-danger' : 'text-success' %>">
+                            ₹<%= available.toLocaleString('en-IN') %>
+                        </strong>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Payment Terms</span>
+                        <strong>Net <%= customer.paymentTerms || 30 %> days</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Currency</span>
+                        <strong><%= customer.currency || 'INR' %></strong>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tax Information -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Tax Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">GSTIN</span>
+                        <strong><%= customer.gstin || '-' %></strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">PAN</span>
+                        <strong><%= customer.pan || '-' %></strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Tax Exempt</span>
+                        <span class="badge bg-<%= customer.taxExempt ? 'warning' : 'light text-dark' %>">
+                            <%= customer.taxExempt ? 'Yes' : 'No' %>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Activity & History -->
+        <div class="col-lg-8">
+            <!-- Tabs -->
+            <ul class="nav nav-tabs mb-4" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link active" data-bs-toggle="tab" href="#invoices">Invoices</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-bs-toggle="tab" href="#payments">Payments</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-bs-toggle="tab" href="#addresses">Addresses</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-bs-toggle="tab" href="#notes">Notes</a>
+                </li>
+            </ul>
+            
+            <div class="tab-content">
+                <!-- Invoices Tab -->
+                <div class="tab-pane fade show active" id="invoices">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">Invoices</h5>
+                            <a href="/finance/invoices/new?customerId=<%= customer.id %>" class="btn btn-sm btn-primary">
+                                <i class="fas fa-plus me-1"></i>New Invoice
+                            </a>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Invoice #</th>
+                                            <th>Date</th>
+                                            <th>Due Date</th>
+                                            <th>Amount</th>
+                                            <th>Balance</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% if (typeof invoices !== 'undefined' && invoices.length > 0) { %>
+                                            <% invoices.forEach(inv => { %>
+                                            <tr>
+                                                <td><a href="/finance/invoices/<%= inv.id %>"><%= inv.invoiceNumber %></a></td>
+                                                <td><%= new Date(inv.invoiceDate).toLocaleDateString('en-IN') %></td>
+                                                <td><%= new Date(inv.dueDate).toLocaleDateString('en-IN') %></td>
+                                                <td>₹<%= parseFloat(inv.totalAmount || 0).toLocaleString('en-IN') %></td>
+                                                <td>₹<%= parseFloat(inv.balanceDue || 0).toLocaleString('en-IN') %></td>
+                                                <td>
+                                                    <% const colors = { draft: 'secondary', pending: 'warning', sent: 'info', paid: 'success', overdue: 'danger' }; %>
+                                                    <span class="badge bg-<%= colors[inv.status] || 'secondary' %>"><%= inv.status %></span>
+                                                </td>
+                                            </tr>
+                                            <% }); %>
+                                        <% } else { %>
+                                            <tr><td colspan="6" class="text-center text-muted py-4">No invoices yet</td></tr>
+                                        <% } %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Payments Tab -->
+                <div class="tab-pane fade" id="payments">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Payment History</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Reference</th>
+                                            <th>Invoice</th>
+                                            <th>Method</th>
+                                            <th>Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% if (typeof payments !== 'undefined' && payments.length > 0) { %>
+                                            <% payments.forEach(payment => { %>
+                                            <tr>
+                                                <td><%= new Date(payment.paymentDate).toLocaleDateString('en-IN') %></td>
+                                                <td><%= payment.referenceNumber || '-' %></td>
+                                                <td><%= payment.invoice ? payment.invoice.invoiceNumber : '-' %></td>
+                                                <td><%= payment.paymentMethod %></td>
+                                                <td class="text-success">₹<%= parseFloat(payment.amount).toLocaleString('en-IN') %></td>
+                                            </tr>
+                                            <% }); %>
+                                        <% } else { %>
+                                            <tr><td colspan="5" class="text-center text-muted py-4">No payments recorded</td></tr>
+                                        <% } %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Addresses Tab -->
+                <div class="tab-pane fade" id="addresses">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title mb-0"><i class="fas fa-file-invoice me-2"></i>Billing Address</h5>
+                                </div>
+                                <div class="card-body">
+                                    <address class="mb-0">
+                                        <%= customer.billingAddress || '' %><br>
+                                        <%= customer.billingCity ? customer.billingCity + ', ' : '' %>
+                                        <%= customer.billingState || '' %> <%= customer.billingPincode || '' %><br>
+                                        <%= customer.billingCountry || 'India' %>
+                                    </address>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title mb-0"><i class="fas fa-shipping-fast me-2"></i>Shipping Address</h5>
+                                </div>
+                                <div class="card-body">
+                                    <address class="mb-0">
+                                        <%= customer.shippingAddress || '' %><br>
+                                        <%= customer.shippingCity ? customer.shippingCity + ', ' : '' %>
+                                        <%= customer.shippingState || '' %> <%= customer.shippingPincode || '' %><br>
+                                        <%= customer.shippingCountry || 'India' %>
+                                    </address>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Notes Tab -->
+                <div class="tab-pane fade" id="notes">
+                    <div class="card">
+                        <div class="card-body">
+                            <% if (customer.notes) { %>
+                                <p class="mb-0"><%= customer.notes %></p>
+                            <% } else { %>
+                                <p class="text-muted mb-0">No notes for this customer.</p>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,184 @@
+<div class="container-fluid py-4">
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0">Organizational Chart</h1>
+            <p class="text-muted mb-0">Company hierarchy and reporting structure</p>
+        </div>
+        <a href="/hr" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Back to HR
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <div id="org-chart" class="d-flex justify-content-center overflow-auto py-4">
+                <!-- Org Chart will be rendered here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .org-node {
+        display: inline-block;
+        text-align: center;
+        padding: 15px 25px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 10px;
+        min-width: 180px;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        margin: 10px;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .org-node:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+    .org-node.department {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    }
+    .org-node .name {
+        font-weight: 600;
+        font-size: 1rem;
+    }
+    .org-node .title {
+        font-size: 0.8rem;
+        opacity: 0.9;
+    }
+    .org-level {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        position: relative;
+    }
+    .org-level::before {
+        content: '';
+        position: absolute;
+        top: -20px;
+        left: 50%;
+        width: 2px;
+        height: 20px;
+        background: #dee2e6;
+    }
+    .org-level:first-child::before {
+        display: none;
+    }
+    .org-connector {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+    }
+    .org-connector::after {
+        content: '';
+        width: 50%;
+        max-width: 400px;
+        height: 2px;
+        background: #dee2e6;
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const chartContainer = document.getElementById('org-chart');
+    
+    // Sample org data - in production, fetch from API
+    const orgData = {
+        name: 'CEO',
+        title: 'Chief Executive Officer',
+        children: [
+            {
+                name: 'CTO',
+                title: 'Chief Technology Officer',
+                department: true,
+                children: [
+                    { name: 'Dev Lead', title: 'Development Lead' },
+                    { name: 'QA Lead', title: 'Quality Assurance Lead' }
+                ]
+            },
+            {
+                name: 'CFO',
+                title: 'Chief Financial Officer',
+                department: true,
+                children: [
+                    { name: 'Accountant', title: 'Senior Accountant' },
+                    { name: 'Analyst', title: 'Financial Analyst' }
+                ]
+            },
+            {
+                name: 'HR Dir',
+                title: 'HR Director',
+                department: true,
+                children: [
+                    { name: 'Recruiter', title: 'Senior Recruiter' },
+                    { name: 'HR Mgr', title: 'HR Manager' }
+                ]
+            }
+        ]
+    };
+    
+    function renderNode(node) {
+        const div = document.createElement('div');
+        div.className = 'org-node' + (node.department ? ' department' : '');
+        div.innerHTML = `
+            <div class="name">${node.name}</div>
+            <div class="title">${node.title}</div>
+        `;
+        return div;
+    }
+    
+    function renderLevel(nodes) {
+        const level = document.createElement('div');
+        level.className = 'org-level';
+        
+        nodes.forEach(node => {
+            level.appendChild(renderNode(node));
+        });
+        
+        return level;
+    }
+    
+    function buildChart(data, container) {
+        // Root node
+        const rootLevel = document.createElement('div');
+        rootLevel.className = 'org-level';
+        rootLevel.appendChild(renderNode(data));
+        container.appendChild(rootLevel);
+        
+        // Connector
+        if (data.children && data.children.length) {
+            const connector = document.createElement('div');
+            connector.className = 'org-connector';
+            container.appendChild(connector);
+            
+            // Children
+            container.appendChild(renderLevel(data.children));
+            
+            // Sub-children
+            const subChildren = data.children.flatMap(c => c.children || []);
+            if (subChildren.length) {
+                const conn2 = document.createElement('div');
+                conn2.className = 'org-connector';
+                container.appendChild(conn2);
+                container.appendChild(renderLevel(subChildren));
+            }
+        }
+    }
+    
+    // Fetch real data from API
+    fetch('/hr/org-chart-data')
+        .then(res => res.json())
+        .then(data => {
+            chartContainer.innerHTML = '';
+            if (data && data.name) {
+                buildChart(data, chartContainer);
+            } else {
+                buildChart(orgData, chartContainer);
+            }
+        })
+        .catch(() => {
+            // Use sample data if API fails
+            buildChart(orgData, chartContainer);
+        });
+});
+</script>

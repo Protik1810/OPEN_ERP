@@ -1,0 +1,142 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0">Products</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/inventory">Inventory</a></li>
+                    <li class="breadcrumb-item active">Products</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="/inventory/products/new" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Add Product
+        </a>
+    </div>
+    
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" class="form-control" name="search" placeholder="Search by name or SKU..." 
+                           value="<%= typeof search !== 'undefined' ? search : '' %>">
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" name="category">
+                        <option value="">All Categories</option>
+                        <% if (typeof categories !== 'undefined') { %>
+                            <% categories.forEach(cat => { %>
+                                <option value="<%= cat.id %>" <%= selectedCategory === cat.id ? 'selected' : '' %>><%= cat.name %></option>
+                            <% }); %>
+                        <% } %>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-search me-1"></i>Filter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Products Grid/Table -->
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Product</th>
+                            <th>SKU</th>
+                            <th>Category</th>
+                            <th class="text-end">Price</th>
+                            <th class="text-center">Stock</th>
+                            <th>Status</th>
+                            <th width="100">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (typeof products !== 'undefined' && products.length > 0) { %>
+                            <% products.forEach(product => { %>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-light rounded p-2 me-3">
+                                            <i class="fas fa-box text-muted"></i>
+                                        </div>
+                                        <div>
+                                            <a href="/inventory/products/<%= product.id %>" class="fw-semibold text-decoration-none">
+                                                <%= product.name %>
+                                            </a>
+                                            <% if (product.description) { %>
+                                                <br><small class="text-muted"><%= product.description.substring(0, 50) %></small>
+                                            <% } %>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><code><%= product.sku %></code></td>
+                                <td><%= product.category ? product.category.name : '-' %></td>
+                                <td class="text-end">₹<%= parseFloat(product.sellingPrice || 0).toLocaleString('en-IN') %></td>
+                                <td class="text-center">
+                                    <% const stock = product.currentStock || 0; %>
+                                    <span class="badge bg-<%= stock <= 0 ? 'danger' : stock <= (product.reorderLevel || 10) ? 'warning' : 'success' %>">
+                                        <%= stock %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-<%= product.isActive ? 'success' : 'secondary' %>">
+                                        <%= product.isActive ? 'Active' : 'Inactive' %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="/inventory/products/<%= product.id %>" class="btn btn-outline-primary" title="View">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="/inventory/products/<%= product.id %>/edit" class="btn btn-outline-secondary" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+                                    <p class="text-muted mb-3">No products found</p>
+                                    <a href="/inventory/products/new" class="btn btn-primary">
+                                        <i class="fas fa-plus me-2"></i>Add Your First Product
+                                    </a>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <% if (typeof totalPages !== 'undefined' && totalPages > 1) { %>
+        <div class="card-footer">
+            <nav>
+                <ul class="pagination mb-0 justify-content-center">
+                    <li class="page-item <%= currentPage <= 1 ? 'disabled' : '' %>">
+                        <a class="page-link" href="?page=<%= currentPage - 1 %>&search=<%= search %>&category=<%= selectedCategory %>">Previous</a>
+                    </li>
+                    <% for (let i = 1; i <= totalPages; i++) { %>
+                        <li class="page-item <%= i === currentPage ? 'active' : '' %>">
+                            <a class="page-link" href="?page=<%= i %>&search=<%= search %>&category=<%= selectedCategory %>"><%= i %></a>
+                        </li>
+                    <% } %>
+                    <li class="page-item <%= currentPage >= totalPages ? 'disabled' : '' %>">
+                        <a class="page-link" href="?page=<%= currentPage + 1 %>&search=<%= search %>&category=<%= selectedCategory %>">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+        <% } %>
+    </div>
+</div>

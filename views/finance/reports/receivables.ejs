@@ -1,0 +1,102 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0">Accounts Receivable</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/finance">Finance</a></li>
+                    <li class="breadcrumb-item"><a href="/finance/reports">Reports</a></li>
+                    <li class="breadcrumb-item active">Receivables</li>
+                </ol>
+            </nav>
+        </div>
+        <div class="btn-group">
+            <a href="/finance/export/invoices" class="btn btn-outline-success"><i class="fas fa-file-excel me-2"></i>Export</a>
+        </div>
+    </div>
+    
+    <!-- Summary -->
+    <div class="row mb-4">
+        <div class="col-lg-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h6>Total Receivable</h6>
+                    <h3 class="mb-0">₹<%= (totalReceivable || 0).toLocaleString('en-IN') %></h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card bg-warning text-dark">
+                <div class="card-body">
+                    <h6>Open Invoices</h6>
+                    <h3 class="mb-0"><%= receivables ? receivables.length : 0 %></h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <h6>Overdue</h6>
+                    <h3 class="mb-0"><%= receivables ? receivables.filter(r => r.status === 'overdue').length : 0 %></h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Receivables Table -->
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Invoice #</th>
+                            <th>Customer</th>
+                            <th>Invoice Date</th>
+                            <th>Due Date</th>
+                            <th>Amount</th>
+                            <th>Balance</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (receivables && receivables.length > 0) { %>
+                            <% receivables.forEach(inv => { 
+                                const isOverdue = new Date(inv.dueDate) < new Date() && inv.status !== 'paid';
+                            %>
+                            <tr>
+                                <td><a href="/finance/invoices/<%= inv.id %>"><%= inv.invoiceNumber %></a></td>
+                                <td><%= inv.customer ? inv.customer.name : 'N/A' %></td>
+                                <td><%= new Date(inv.invoiceDate).toLocaleDateString('en-IN') %></td>
+                                <td class="<%= isOverdue ? 'text-danger' : '' %>"><%= new Date(inv.dueDate).toLocaleDateString('en-IN') %></td>
+                                <td>₹<%= (inv.totalAmount || 0).toLocaleString('en-IN') %></td>
+                                <td class="fw-bold">₹<%= (inv.balanceAmount || 0).toLocaleString('en-IN') %></td>
+                                <td>
+                                    <% const statusColors = { pending: 'warning', sent: 'info', overdue: 'danger', partially_paid: 'primary' }; %>
+                                    <span class="badge bg-<%= statusColors[inv.status] || 'secondary' %>"><%= inv.status %></span>
+                                </td>
+                            </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                                    <p class="text-muted mb-0">No outstanding receivables</p>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                    <% if (receivables && receivables.length > 0) { %>
+                    <tfoot class="table-light">
+                        <tr>
+                            <td colspan="5" class="text-end"><strong>Total Outstanding:</strong></td>
+                            <td colspan="2" class="fw-bold">₹<%= (totalReceivable || 0).toLocaleString('en-IN') %></td>
+                        </tr>
+                    </tfoot>
+                    <% } %>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

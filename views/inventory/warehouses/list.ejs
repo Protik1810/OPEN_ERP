@@ -1,0 +1,80 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0">Warehouses</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/inventory">Inventory</a></li>
+                    <li class="breadcrumb-item active">Warehouses</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="/inventory/warehouses/new" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Add Warehouse
+        </a>
+    </div>
+    
+    <!-- Warehouses Grid -->
+    <div class="row g-4">
+        <% if (typeof warehouses !== 'undefined' && warehouses.length > 0) { %>
+            <% warehouses.forEach(warehouse => { %>
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex align-items-start mb-3">
+                            <div class="bg-primary bg-opacity-10 rounded-3 p-3 me-3">
+                                <i class="fas fa-warehouse fa-2x text-primary"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h5 class="card-title mb-1">
+                                    <a href="/inventory/warehouses/<%= warehouse.id %>" class="text-decoration-none"><%= warehouse.name %></a>
+                                </h5>
+                                <span class="badge bg-<%= warehouse.isActive ? 'success' : 'secondary' %>">
+                                    <%= warehouse.isActive ? 'Active' : 'Inactive' %>
+                                </span>
+                            </div>
+                        </div>
+                        <p class="text-muted small mb-2">
+                            <i class="fas fa-map-marker-alt me-2"></i>
+                            <%= warehouse.address || '-' %><br>
+                            <%= warehouse.city ? warehouse.city + ', ' : '' %><%= warehouse.state || '' %>
+                        </p>
+                        <% if (warehouse.contactPerson || warehouse.phone) { %>
+                        <p class="text-muted small mb-0">
+                            <i class="fas fa-user me-2"></i><%= warehouse.contactPerson || '-' %><br>
+                            <i class="fas fa-phone me-2"></i><%= warehouse.phone || '-' %>
+                        </p>
+                        <% } %>
+                    </div>
+                    <div class="card-footer bg-transparent border-0">
+                        <div class="btn-group btn-group-sm w-100">
+                            <a href="/inventory/warehouses/<%= warehouse.id %>" class="btn btn-outline-primary">
+                                <i class="fas fa-eye me-1"></i>View
+                            </a>
+                            <a href="/inventory/warehouses/<%= warehouse.id %>/edit" class="btn btn-outline-secondary">
+                                <i class="fas fa-edit me-1"></i>Edit
+                            </a>
+                            <a href="/inventory/stock?warehouse=<%= warehouse.id %>" class="btn btn-outline-success">
+                                <i class="fas fa-boxes me-1"></i>Stock
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <% }); %>
+        <% } else { %>
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-warehouse fa-3x text-muted mb-3"></i>
+                        <p class="text-muted mb-3">No warehouses found</p>
+                        <a href="/inventory/warehouses/new" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Add Your First Warehouse
+                        </a>
+                    </div>
+                </div>
+            </div>
+        <% } %>
+    </div>
+</div>

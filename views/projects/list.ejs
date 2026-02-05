@@ -1,0 +1,115 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0">All Projects</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/projects">Projects</a></li>
+                    <li class="breadcrumb-item active">All</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="/projects/new" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>New Project
+        </a>
+    </div>
+    
+    <!-- Projects Table -->
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Project</th>
+                            <th>Customer</th>
+                            <th>Status</th>
+                            <th>Progress</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th width="100">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (typeof projects !== 'undefined' && projects.length > 0) { %>
+                            <% 
+                            const statusColors = {
+                                planning: 'info',
+                                in_progress: 'warning',
+                                on_hold: 'secondary',
+                                completed: 'success',
+                                cancelled: 'danger'
+                            };
+                            projects.forEach(proj => { 
+                            %>
+                            <tr>
+                                <td>
+                                    <a href="/projects/<%= proj.id %>" class="fw-semibold text-decoration-none">
+                                        <%= proj.name %>
+                                    </a>
+                                    <% if (proj.code) { %><br><small class="text-muted"><%= proj.code %></small><% } %>
+                                </td>
+                                <td><%= proj.customer ? proj.customer.name : '-' %></td>
+                                <td>
+                                    <span class="badge bg-<%= statusColors[proj.status] || 'secondary' %>">
+                                        <%= proj.status ? proj.status.replace('_', ' ').toUpperCase() : 'PLANNING' %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="progress" style="height: 6px; width: 80px;">
+                                        <div class="progress-bar" style="width: <%= proj.progress || 0 %>%"></div>
+                                    </div>
+                                    <small><%= proj.progress || 0 %>%</small>
+                                </td>
+                                <td><%= proj.startDate ? new Date(proj.startDate).toLocaleDateString('en-IN') : '-' %></td>
+                                <td><%= proj.endDate ? new Date(proj.endDate).toLocaleDateString('en-IN') : '-' %></td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="/projects/<%= proj.id %>" class="btn btn-outline-primary" title="View">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="/projects/<%= proj.id %>/tasks" class="btn btn-outline-info" title="Tasks">
+                                            <i class="fas fa-tasks"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <i class="fas fa-project-diagram fa-3x text-muted mb-3"></i>
+                                    <p class="text-muted mb-3">No projects found</p>
+                                    <a href="/projects/new" class="btn btn-primary">
+                                        <i class="fas fa-plus me-2"></i>Create Your First Project
+                                    </a>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <% if (typeof totalPages !== 'undefined' && totalPages > 1) { %>
+        <div class="card-footer">
+            <nav>
+                <ul class="pagination mb-0 justify-content-center">
+                    <li class="page-item <%= currentPage <= 1 ? 'disabled' : '' %>">
+                        <a class="page-link" href="?page=<%= currentPage - 1 %>">Previous</a>
+                    </li>
+                    <% for (let i = 1; i <= totalPages; i++) { %>
+                        <li class="page-item <%= i === currentPage ? 'active' : '' %>">
+                            <a class="page-link" href="?page=<%= i %>"><%= i %></a>
+                        </li>
+                    <% } %>
+                    <li class="page-item <%= currentPage >= totalPages ? 'disabled' : '' %>">
+                        <a class="page-link" href="?page=<%= currentPage + 1 %>">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+        <% } %>
+    </div>
+</div>

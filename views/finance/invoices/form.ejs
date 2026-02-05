@@ -1,0 +1,311 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0"><%= invoice ? 'Edit Invoice' : 'New Invoice' %></h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/finance">Finance</a></li>
+                    <li class="breadcrumb-item"><a href="/finance/invoices">Invoices</a></li>
+                    <li class="breadcrumb-item active"><%= invoice ? invoice.invoiceNumber : 'New' %></li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    
+    <form action="<%= invoice ? '/finance/invoices/' + invoice.id : '/finance/invoices' %>" method="POST" id="invoiceForm">
+        <% if (invoice) { %><input type="hidden" name="_method" value="PUT"><% } %>
+        
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Customer Selection -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-user me-2"></i>Customer</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <label class="form-label">Select Customer <span class="text-danger">*</span></label>
+                                <select class="form-select" name="customerId" id="customerId" required>
+                                    <option value="">-- Select Customer --</option>
+                                    <% if (typeof customers !== 'undefined') { %>
+                                        <% customers.forEach(c => { %>
+                                            <option value="<%= c.id %>" 
+                                                    data-gstin="<%= c.gstin %>"
+                                                    data-address="<%= c.billingAddress %>, <%= c.billingCity %>, <%= c.billingState %> - <%= c.billingPincode %>"
+                                                    <%= (invoice && invoice.customerId === c.id) || (typeof selectedCustomerId !== 'undefined' && selectedCustomerId === c.id) ? 'selected' : '' %>>
+                                                <%= c.name %> (<%= c.customerCode || c.email %>)
+                                            </option>
+                                        <% }); %>
+                                    <% } %>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">&nbsp;</label>
+                                <a href="/finance/customers/new" class="btn btn-outline-primary w-100">
+                                    <i class="fas fa-plus me-1"></i>New Customer
+                                </a>
+                            </div>
+                            <div class="col-12" id="customerDetails" style="display: none;">
+                                <div class="alert alert-light border">
+                                    <strong>GSTIN:</strong> <span id="customerGstin">-</span><br>
+                                    <strong>Address:</strong> <span id="customerAddress">-</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Line Items -->
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0"><i class="fas fa-list me-2"></i>Line Items</h5>
+                        <button type="button" class="btn btn-sm btn-primary" onclick="addLineItem()">
+                            <i class="fas fa-plus me-1"></i>Add Item
+                        </button>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table mb-0" id="lineItemsTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th width="35%">Product/Service</th>
+                                        <th width="15%">HSN/SAC</th>
+                                        <th width="10%">Qty</th>
+                                        <th width="12%">Rate</th>
+                                        <th width="10%">Tax %</th>
+                                        <th width="13%">Amount</th>
+                                        <th width="5%"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="lineItemsBody">
+                                    <% if (invoice && invoice.lines && invoice.lines.length > 0) { %>
+                                        <% invoice.lines.forEach((line, idx) => { %>
+                                        <tr class="line-item" data-index="<%= idx %>">
+                                            <td>
+                                                <input type="text" class="form-control form-control-sm" name="lines[<%= idx %>][description]" 
+                                                       value="<%= line.description %>" placeholder="Description" required>
+                                                <input type="hidden" name="lines[<%= idx %>][productId]" value="<%= line.productId || '' %>">
+                                            </td>
+                                            <td><input type="text" class="form-control form-control-sm" name="lines[<%= idx %>][hsnCode]" value="<%= line.hsnCode || '' %>" placeholder="HSN"></td>
+                                            <td><input type="number" class="form-control form-control-sm qty" name="lines[<%= idx %>][quantity]" value="<%= line.quantity %>" min="1" step="1" required></td>
+                                            <td><input type="number" class="form-control form-control-sm rate" name="lines[<%= idx %>][unitPrice]" value="<%= line.unitPrice %>" min="0" step="0.01" required></td>
+                                            <td><input type="number" class="form-control form-control-sm tax" name="lines[<%= idx %>][taxRate]" value="<%= line.taxRate || 18 %>" min="0" max="28" step="0.01"></td>
+                                            <td><input type="text" class="form-control form-control-sm line-amount" readonly value="<%= (line.quantity * line.unitPrice).toFixed(2) %>"></td>
+                                            <td><button type="button" class="btn btn-sm btn-outline-danger" onclick="removeLineItem(this)"><i class="fas fa-times"></i></button></td>
+                                        </tr>
+                                        <% }); %>
+                                    <% } else { %>
+                                        <tr class="line-item" data-index="0">
+                                            <td>
+                                                <input type="text" class="form-control form-control-sm" name="lines[0][description]" placeholder="Product or service description" required>
+                                                <input type="hidden" name="lines[0][productId]" value="">
+                                            </td>
+                                            <td><input type="text" class="form-control form-control-sm" name="lines[0][hsnCode]" placeholder="HSN"></td>
+                                            <td><input type="number" class="form-control form-control-sm qty" name="lines[0][quantity]" value="1" min="1" step="1" required></td>
+                                            <td><input type="number" class="form-control form-control-sm rate" name="lines[0][unitPrice]" value="0" min="0" step="0.01" required></td>
+                                            <td><input type="number" class="form-control form-control-sm tax" name="lines[0][taxRate]" value="18" min="0" max="28" step="0.01"></td>
+                                            <td><input type="text" class="form-control form-control-sm line-amount" readonly value="0.00"></td>
+                                            <td><button type="button" class="btn btn-sm btn-outline-danger" onclick="removeLineItem(this)"><i class="fas fa-times"></i></button></td>
+                                        </tr>
+                                    <% } %>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Notes -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-sticky-note me-2"></i>Notes</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Notes (visible to customer)</label>
+                                <textarea class="form-control" name="notes" rows="3" placeholder="Thank you for your business!"><%= invoice ? invoice.notes : '' %></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Terms & Conditions</label>
+                                <textarea class="form-control" name="terms" rows="3" placeholder="Payment terms, return policy, etc."><%= invoice ? invoice.terms : '' %></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Invoice Details -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-file-invoice me-2"></i>Invoice Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Invoice Number</label>
+                            <input type="text" class="form-control" name="invoiceNumber" 
+                                   value="<%= invoice ? invoice.invoiceNumber : '' %>" placeholder="Auto-generated">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Invoice Date <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" name="invoiceDate" required
+                                   value="<%= invoice ? invoice.invoiceDate.toISOString().split('T')[0] : new Date().toISOString().split('T')[0] %>">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Due Date <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" name="dueDate" required
+                                   value="<%= invoice ? invoice.dueDate.toISOString().split('T')[0] : new Date(Date.now() + 30*24*60*60*1000).toISOString().split('T')[0] %>">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Reference / PO Number</label>
+                            <input type="text" class="form-control" name="referenceNumber"
+                                   value="<%= invoice ? invoice.referenceNumber : '' %>" placeholder="Customer PO#">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Totals -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-calculator me-2"></i>Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Subtotal</span>
+                            <strong id="subtotal">₹0.00</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>CGST</span>
+                            <span id="cgstAmount">₹0.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>SGST</span>
+                            <span id="sgstAmount">₹0.00</span>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Discount</label>
+                            <div class="input-group input-group-sm">
+                                <input type="number" class="form-control" id="discountAmount" name="discountAmount" 
+                                       value="<%= invoice ? invoice.discountAmount : 0 %>" min="0" step="0.01">
+                                <span class="input-group-text">₹</span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <strong class="h5">Total</strong>
+                            <strong class="h5 text-primary" id="grandTotal">₹0.00</strong>
+                        </div>
+                        <input type="hidden" name="subtotalAmount" id="subtotalHidden">
+                        <input type="hidden" name="taxAmount" id="taxHidden">
+                        <input type="hidden" name="totalAmount" id="totalHidden">
+                    </div>
+                </div>
+                
+                <!-- Actions -->
+                <div class="d-grid gap-2">
+                    <button type="submit" name="status" value="draft" class="btn btn-secondary">
+                        <i class="fas fa-save me-2"></i>Save as Draft
+                    </button>
+                    <button type="submit" name="status" value="pending" class="btn btn-primary btn-lg">
+                        <i class="fas fa-paper-plane me-2"></i><%= invoice ? 'Update Invoice' : 'Create Invoice' %>
+                    </button>
+                    <a href="/finance/invoices" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+let lineIndex = document.querySelectorAll('.line-item').length;
+
+function addLineItem() {
+    const tbody = document.getElementById('lineItemsBody');
+    const row = document.createElement('tr');
+    row.className = 'line-item';
+    row.dataset.index = lineIndex;
+    row.innerHTML = `
+        <td>
+            <input type="text" class="form-control form-control-sm" name="lines[${lineIndex}][description]" placeholder="Product or service description" required>
+            <input type="hidden" name="lines[${lineIndex}][productId]" value="">
+        </td>
+        <td><input type="text" class="form-control form-control-sm" name="lines[${lineIndex}][hsnCode]" placeholder="HSN"></td>
+        <td><input type="number" class="form-control form-control-sm qty" name="lines[${lineIndex}][quantity]" value="1" min="1" step="1" required></td>
+        <td><input type="number" class="form-control form-control-sm rate" name="lines[${lineIndex}][unitPrice]" value="0" min="0" step="0.01" required></td>
+        <td><input type="number" class="form-control form-control-sm tax" name="lines[${lineIndex}][taxRate]" value="18" min="0" max="28" step="0.01"></td>
+        <td><input type="text" class="form-control form-control-sm line-amount" readonly value="0.00"></td>
+        <td><button type="button" class="btn btn-sm btn-outline-danger" onclick="removeLineItem(this)"><i class="fas fa-times"></i></button></td>
+    `;
+    tbody.appendChild(row);
+    lineIndex++;
+    attachLineItemEvents();
+}
+
+function removeLineItem(btn) {
+    const rows = document.querySelectorAll('.line-item');
+    if (rows.length > 1) {
+        btn.closest('tr').remove();
+        calculateTotals();
+    }
+}
+
+function calculateTotals() {
+    let subtotal = 0;
+    let totalTax = 0;
+    
+    document.querySelectorAll('.line-item').forEach(row => {
+        const qty = parseFloat(row.querySelector('.qty').value) || 0;
+        const rate = parseFloat(row.querySelector('.rate').value) || 0;
+        const taxRate = parseFloat(row.querySelector('.tax').value) || 0;
+        
+        const lineAmount = qty * rate;
+        const lineTax = lineAmount * (taxRate / 100);
+        
+        row.querySelector('.line-amount').value = lineAmount.toFixed(2);
+        subtotal += lineAmount;
+        totalTax += lineTax;
+    });
+    
+    const discount = parseFloat(document.getElementById('discountAmount').value) || 0;
+    const cgst = totalTax / 2;
+    const sgst = totalTax / 2;
+    const grandTotal = subtotal + totalTax - discount;
+    
+    document.getElementById('subtotal').textContent = '₹' + subtotal.toLocaleString('en-IN', {minimumFractionDigits: 2});
+    document.getElementById('cgstAmount').textContent = '₹' + cgst.toLocaleString('en-IN', {minimumFractionDigits: 2});
+    document.getElementById('sgstAmount').textContent = '₹' + sgst.toLocaleString('en-IN', {minimumFractionDigits: 2});
+    document.getElementById('grandTotal').textContent = '₹' + grandTotal.toLocaleString('en-IN', {minimumFractionDigits: 2});
+    
+    document.getElementById('subtotalHidden').value = subtotal.toFixed(2);
+    document.getElementById('taxHidden').value = totalTax.toFixed(2);
+    document.getElementById('totalHidden').value = grandTotal.toFixed(2);
+}
+
+function attachLineItemEvents() {
+    document.querySelectorAll('.qty, .rate, .tax').forEach(input => {
+        input.removeEventListener('input', calculateTotals);
+        input.addEventListener('input', calculateTotals);
+    });
+}
+
+document.getElementById('discountAmount').addEventListener('input', calculateTotals);
+
+document.getElementById('customerId').addEventListener('change', function() {
+    const option = this.options[this.selectedIndex];
+    const details = document.getElementById('customerDetails');
+    if (this.value) {
+        document.getElementById('customerGstin').textContent = option.dataset.gstin || '-';
+        document.getElementById('customerAddress').textContent = option.dataset.address || '-';
+        details.style.display = 'block';
+    } else {
+        details.style.display = 'none';
+    }
+});
+
+attachLineItemEvents();
+calculateTotals();
+document.getElementById('customerId').dispatchEvent(new Event('change'));
+</script>

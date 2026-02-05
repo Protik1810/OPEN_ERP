@@ -1,0 +1,90 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0">Stock Adjustments</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/inventory">Inventory</a></li>
+                    <li class="breadcrumb-item active">Adjustments</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header"><h5 class="card-title mb-0"><i class="fas fa-plus-minus me-2"></i>Add/Remove Stock</h5></div>
+                <div class="card-body">
+                    <form action="/inventory/adjustments" method="POST">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <div class="mb-3">
+                            <label class="form-label">Product *</label>
+                            <select class="form-select" name="productId" required>
+                                <option value="">Select Product</option>
+                                <% if (products) { products.forEach(p => { %>
+                                <option value="<%= p.id %>"><%= p.sku %> - <%= p.name %></option>
+                                <% }); } %>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Warehouse *</label>
+                            <select class="form-select" name="warehouseId" required>
+                                <option value="">Select Warehouse</option>
+                                <% if (warehouses) { warehouses.forEach(w => { %>
+                                <option value="<%= w.id %>"><%= w.name %></option>
+                                <% }); } %>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Adjustment Type *</label>
+                            <div class="btn-group w-100" role="group">
+                                <input type="radio" class="btn-check" name="adjustmentType" id="addStock" value="add" checked>
+                                <label class="btn btn-outline-success" for="addStock"><i class="fas fa-plus me-1"></i>Add Stock</label>
+                                <input type="radio" class="btn-check" name="adjustmentType" id="removeStock" value="remove">
+                                <label class="btn btn-outline-danger" for="removeStock"><i class="fas fa-minus me-1"></i>Remove Stock</label>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Quantity *</label>
+                            <input type="number" class="form-control" name="quantity" min="1" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Reason</label>
+                            <select class="form-select" name="reason">
+                                <option value="Physical count correction">Physical count correction</option>
+                                <option value="Damaged goods">Damaged goods</option>
+                                <option value="Opening stock">Opening stock</option>
+                                <option value="Product expired">Product expired</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-check me-2"></i>Submit Adjustment
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header"><h5 class="card-title mb-0"><i class="fas fa-info-circle me-2"></i>Guidelines</h5></div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <strong>Add Stock:</strong> Use for receiving goods, opening stock, or correcting undercounts.
+                    </div>
+                    <div class="alert alert-warning">
+                        <strong>Remove Stock:</strong> Use for damaged goods, expired items, or correcting overcounts.
+                    </div>
+                    <div class="alert alert-secondary mb-0">
+                        All adjustments are logged for audit purposes. Ensure you select the correct reason.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

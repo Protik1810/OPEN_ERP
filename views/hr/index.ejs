@@ -1,0 +1,213 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0">Human Resources</h1>
+            <p class="text-muted mb-0">Manage employees, departments, and HR operations</p>
+        </div>
+        <div class="btn-group">
+            <a href="/hr/employees/new" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>New Employee
+            </a>
+            <a href="/hr/leaves" class="btn btn-outline-primary">
+                <i class="fas fa-calendar-alt me-2"></i>Leave Requests
+            </a>
+        </div>
+    </div>
+    
+    <!-- KPI Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-primary bg-opacity-10 rounded-3 p-3">
+                                <i class="fas fa-users fa-2x text-primary"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">Total Employees</h6>
+                            <h3 class="mb-0"><%= typeof stats !== 'undefined' ? stats.totalEmployees : 0 %></h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="/hr/employees" class="text-decoration-none small">View all <i class="fas fa-arrow-right ms-1"></i></a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-success bg-opacity-10 rounded-3 p-3">
+                                <i class="fas fa-user-check fa-2x text-success"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">Active Employees</h6>
+                            <h3 class="mb-0"><%= typeof stats !== 'undefined' ? stats.activeEmployees : 0 %></h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-warning bg-opacity-10 rounded-3 p-3">
+                                <i class="fas fa-clock fa-2x text-warning"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">Pending Leaves</h6>
+                            <h3 class="mb-0"><%= typeof stats !== 'undefined' ? stats.pendingLeaves : 0 %></h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="/hr/leaves" class="text-decoration-none small">Review <i class="fas fa-arrow-right ms-1"></i></a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-info bg-opacity-10 rounded-3 p-3">
+                                <i class="fas fa-sitemap fa-2x text-info"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">Departments</h6>
+                            <h3 class="mb-0"><%= typeof stats !== 'undefined' ? stats.departments : 0 %></h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="/hr/departments" class="text-decoration-none small">Manage <i class="fas fa-arrow-right ms-1"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions & Module Navigation -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-transparent">
+                    <h5 class="card-title mb-0"><i class="fas fa-bolt me-2 text-warning"></i>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="/hr/employees/new" class="btn btn-outline-primary">
+                            <i class="fas fa-user-plus me-2"></i>Add New Employee
+                        </a>
+                        <a href="/hr/leaves" class="btn btn-outline-warning">
+                            <i class="fas fa-calendar-check me-2"></i>Review Leave Requests
+                        </a>
+                        <a href="/hr/departments" class="btn btn-outline-info">
+                            <i class="fas fa-sitemap me-2"></i>Manage Departments
+                        </a>
+                        <a href="/hr/attendance" class="btn btn-outline-secondary">
+                            <i class="fas fa-clock me-2"></i>Attendance
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-transparent">
+                    <h5 class="card-title mb-0"><i class="fas fa-chart-pie me-2 text-primary"></i>Department Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="deptChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Module Navigation -->
+    <div class="row g-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center py-4">
+                    <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                        <i class="fas fa-users fa-2x text-primary"></i>
+                    </div>
+                    <h5>Employees</h5>
+                    <p class="text-muted small mb-3">Manage employee records</p>
+                    <a href="/hr/employees" class="btn btn-outline-primary btn-sm">View</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center py-4">
+                    <div class="bg-info bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                        <i class="fas fa-sitemap fa-2x text-info"></i>
+                    </div>
+                    <h5>Departments</h5>
+                    <p class="text-muted small mb-3">Organizational structure</p>
+                    <a href="/hr/departments" class="btn btn-outline-info btn-sm">View</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center py-4">
+                    <div class="bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                        <i class="fas fa-calendar-alt fa-2x text-warning"></i>
+                    </div>
+                    <h5>Leave Management</h5>
+                    <p class="text-muted small mb-3">Handle leave requests</p>
+                    <a href="/hr/leaves" class="btn btn-outline-warning btn-sm">View</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center py-4">
+                    <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                        <i class="fas fa-clock fa-2x text-success"></i>
+                    </div>
+                    <h5>Attendance</h5>
+                    <p class="text-muted small mb-3">Time tracking</p>
+                    <a href="/hr/attendance" class="btn btn-outline-success btn-sm">View</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+new Chart(document.getElementById('deptChart').getContext('2d'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Engineering', 'Sales', 'Marketing', 'HR', 'Finance', 'Operations'],
+        datasets: [{
+            data: [25, 18, 12, 5, 8, 15],
+            backgroundColor: ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#6f42c1', '#20c997']
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'right' } }
+    }
+});
+</script>

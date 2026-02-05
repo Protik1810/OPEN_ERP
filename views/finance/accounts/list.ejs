@@ -1,0 +1,184 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0">Chart of Accounts</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/finance">Finance</a></li>
+                    <li class="breadcrumb-item active">Chart of Accounts</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="/finance/accounts/new" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Add Account
+        </a>
+    </div>
+    
+    <!-- Account Types Legend -->
+    <div class="row mb-4">
+        <div class="col-md-3 col-sm-6 mb-2">
+            <div class="d-flex align-items-center">
+                <span class="badge bg-primary me-2">&nbsp;</span>
+                <span>Assets</span>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-2">
+            <div class="d-flex align-items-center">
+                <span class="badge bg-danger me-2">&nbsp;</span>
+                <span>Liabilities</span>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-2">
+            <div class="d-flex align-items-center">
+                <span class="badge bg-success me-2">&nbsp;</span>
+                <span>Equity</span>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-2">
+            <div class="d-flex align-items-center">
+                <span class="badge bg-info me-2">&nbsp;</span>
+                <span>Revenue / Expenses</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Accounts Table -->
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Account Number</th>
+                            <th>Account Name</th>
+                            <th>Type</th>
+                            <th>Sub Type</th>
+                            <th class="text-end">Balance</th>
+                            <th>Status</th>
+                            <th width="80">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (typeof accounts !== 'undefined' && accounts.length > 0) { %>
+                            <% 
+                            const typeColors = {
+                                asset: 'primary',
+                                liability: 'danger',
+                                equity: 'success',
+                                revenue: 'info',
+                                expense: 'warning'
+                            };
+                            accounts.forEach(account => { 
+                            %>
+                            <tr>
+                                <td>
+                                    <span class="badge bg-<%= typeColors[account.accountType] || 'secondary' %>">
+                                        <%= account.accountNumber %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="/finance/accounts/<%= account.id %>" class="fw-semibold text-decoration-none">
+                                        <%= account.name %>
+                                    </a>
+                                    <% if (account.description) { %>
+                                        <br><small class="text-muted"><%= account.description %></small>
+                                    <% } %>
+                                </td>
+                                <td><%= account.accountType ? account.accountType.charAt(0).toUpperCase() + account.accountType.slice(1) : '-' %></td>
+                                <td><%= account.accountSubType || '-' %></td>
+                                <td class="text-end">
+                                    <% const balance = parseFloat(account.balance || 0); %>
+                                    <span class="<%= balance < 0 ? 'text-danger' : '' %>">
+                                        ₹<%= balance.toLocaleString('en-IN', {minimumFractionDigits: 2}) %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-<%= account.isActive ? 'success' : 'secondary' %>">
+                                        <%= account.isActive ? 'Active' : 'Inactive' %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="/finance/accounts/<%= account.id %>/edit" class="btn btn-outline-secondary" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <i class="fas fa-book fa-3x text-muted mb-3"></i>
+                                    <p class="text-muted mb-3">No accounts found</p>
+                                    <a href="/finance/accounts/new" class="btn btn-primary">
+                                        <i class="fas fa-plus me-2"></i>Create Your First Account
+                                    </a>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Summary Cards -->
+    <div class="row mt-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h6 class="text-white-50">Total Assets</h6>
+                    <h4 class="mb-0">
+                        ₹<%= typeof accounts !== 'undefined' ? 
+                            accounts.filter(a => a.accountType === 'asset')
+                                    .reduce((sum, a) => sum + parseFloat(a.balance || 0), 0)
+                                    .toLocaleString('en-IN', {minimumFractionDigits: 2}) : '0.00' %>
+                    </h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body text-center">
+                    <h6 class="text-white-50">Total Liabilities</h6>
+                    <h4 class="mb-0">
+                        ₹<%= typeof accounts !== 'undefined' ? 
+                            accounts.filter(a => a.accountType === 'liability')
+                                    .reduce((sum, a) => sum + parseFloat(a.balance || 0), 0)
+                                    .toLocaleString('en-IN', {minimumFractionDigits: 2}) : '0.00' %>
+                    </h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h6 class="text-white-50">Total Equity</h6>
+                    <h4 class="mb-0">
+                        ₹<%= typeof accounts !== 'undefined' ? 
+                            accounts.filter(a => a.accountType === 'equity')
+                                    .reduce((sum, a) => sum + parseFloat(a.balance || 0), 0)
+                                    .toLocaleString('en-IN', {minimumFractionDigits: 2}) : '0.00' %>
+                    </h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h6 class="text-white-50">Net Income</h6>
+                    <h4 class="mb-0">
+                        ₹<%= typeof accounts !== 'undefined' ? 
+                            (accounts.filter(a => a.accountType === 'revenue')
+                                     .reduce((sum, a) => sum + parseFloat(a.balance || 0), 0) -
+                             accounts.filter(a => a.accountType === 'expense')
+                                     .reduce((sum, a) => sum + parseFloat(a.balance || 0), 0))
+                                     .toLocaleString('en-IN', {minimumFractionDigits: 2}) : '0.00' %>
+                    </h4>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

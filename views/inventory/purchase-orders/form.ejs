@@ -1,0 +1,291 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0">Create Purchase Order</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/inventory">Inventory</a></li>
+                    <li class="breadcrumb-item"><a href="/inventory/purchase-orders">Purchase Orders</a></li>
+                    <li class="breadcrumb-item active">New</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    
+    <form action="/inventory/purchase-orders" method="POST" id="poForm">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="items" id="itemsJson">
+        
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Vendor & Dates -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-info-circle me-2"></i>Order Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Vendor <span class="text-danger">*</span></label>
+                                <select class="form-select" name="vendorId" required>
+                                    <option value="">-- Select Vendor --</option>
+                                    <% if (typeof vendors !== 'undefined') { %>
+                                        <% vendors.forEach(vendor => { %>
+                                            <option value="<%= vendor.id %>"><%= vendor.name %></option>
+                                        <% }); %>
+                                    <% } %>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Warehouse <span class="text-danger">*</span></label>
+                                <select class="form-select" name="warehouseId" required>
+                                    <option value="">-- Select Warehouse --</option>
+                                    <% if (typeof warehouses !== 'undefined') { %>
+                                        <% warehouses.forEach(wh => { %>
+                                            <option value="<%= wh.id %>"><%= wh.name %></option>
+                                        <% }); %>
+                                    <% } %>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Order Date <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" name="orderDate" value="<%= new Date().toISOString().split('T')[0] %>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Expected Delivery</label>
+                                <input type="date" class="form-control" name="expectedDate">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Line Items -->
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0"><i class="fas fa-list me-2"></i>Line Items</h5>
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="addLineBtn">
+                            <i class="fas fa-plus me-1"></i>Add Item
+                        </button>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table mb-0" id="lineItemsTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th width="35%">Product</th>
+                                        <th width="10%">Qty</th>
+                                        <th width="15%">Unit Price</th>
+                                        <th width="10%">Tax %</th>
+                                        <th width="15%">Amount</th>
+                                        <th width="5%"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="lineItemsBody">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                                <tfoot class="table-light">
+                                    <tr>
+                                        <td colspan="4" class="text-end fw-semibold">Subtotal:</td>
+                                        <td id="subtotal">₹0.00</td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="4" class="text-end fw-semibold">Tax:</td>
+                                        <td id="totalTax">₹0.00</td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="4" class="text-end fw-bold">Total:</td>
+                                        <td id="grandTotal" class="fw-bold text-primary">₹0.00</td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Notes -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-sticky-note me-2"></i>Notes</h5>
+                    </div>
+                    <div class="card-body">
+                        <textarea class="form-control" name="notes" rows="3" placeholder="Internal notes or special instructions"></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Summary -->
+                <div class="card mb-4 sticky-top" style="top: 20px;">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="card-title mb-0"><i class="fas fa-calculator me-2"></i>Order Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Items:</span>
+                            <span id="itemCount">0</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Subtotal:</span>
+                            <span id="summarySubtotal">₹0.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Tax (GST):</span>
+                            <span id="summaryTax">₹0.00</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <strong>Total:</strong>
+                            <strong id="summaryTotal" class="text-primary fs-5">₹0.00</strong>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save me-2"></i>Create Purchase Order
+                            </button>
+                            <a href="/inventory/purchase-orders" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+const products = JSON.parse(`<%- JSON.stringify(typeof products !== 'undefined' ? products : []).replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$/g, '\\$') %>`);
+let lineItems = [];
+
+function renderLineItems() {
+    const tbody = document.getElementById('lineItemsBody');
+    tbody.innerHTML = '';
+    
+    lineItems.forEach((item, index) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>
+                <select class="form-select form-select-sm" onchange="updateProduct(${index}, this.value)" required>
+                    <option value="">-- Select --</option>
+                    ${products.map(p => `<option value="${p.id}" ${item.productId === p.id ? 'selected' : ''}>${p.name} (${p.sku})</option>`).join('')}
+                </select>
+            </td>
+            <td>
+                <input type="number" class="form-control form-control-sm" value="${item.quantity}" min="1" onchange="updateQuantity(${index}, this.value)">
+            </td>
+            <td>
+                <input type="number" class="form-control form-control-sm" value="${item.unitPrice}" step="0.01" min="0" onchange="updatePrice(${index}, this.value)">
+            </td>
+            <td>
+                <select class="form-select form-select-sm" onchange="updateTax(${index}, this.value)">
+                    <option value="0" ${item.taxRate == 0 ? 'selected' : ''}>0%</option>
+                    <option value="5" ${item.taxRate == 5 ? 'selected' : ''}>5%</option>
+                    <option value="12" ${item.taxRate == 12 ? 'selected' : ''}>12%</option>
+                    <option value="18" ${item.taxRate == 18 ? 'selected' : ''}>18%</option>
+                    <option value="28" ${item.taxRate == 28 ? 'selected' : ''}>28%</option>
+                </select>
+            </td>
+            <td>₹${item.amount.toLocaleString('en-IN', {minimumFractionDigits: 2})}</td>
+            <td>
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeLine(${index})">
+                    <i class="fas fa-times"></i>
+                </button>
+            </td>
+        `;
+        tbody.appendChild(row);
+    });
+    
+    updateTotals();
+}
+
+function addLine() {
+    lineItems.push({
+        productId: '',
+        quantity: 1,
+        unitPrice: 0,
+        taxRate: 18,
+        amount: 0
+    });
+    renderLineItems();
+}
+
+function removeLine(index) {
+    lineItems.splice(index, 1);
+    renderLineItems();
+}
+
+function updateProduct(index, productId) {
+    const product = products.find(p => p.id === productId);
+    if (product) {
+        lineItems[index].productId = productId;
+        lineItems[index].unitPrice = parseFloat(product.costPrice || product.sellingPrice || 0);
+        lineItems[index].taxRate = parseFloat(product.gstRate || 18);
+    }
+    calculateLine(index);
+    renderLineItems();
+}
+
+function updateQuantity(index, value) {
+    lineItems[index].quantity = parseFloat(value) || 0;
+    calculateLine(index);
+    updateTotals();
+}
+
+function updatePrice(index, value) {
+    lineItems[index].unitPrice = parseFloat(value) || 0;
+    calculateLine(index);
+    updateTotals();
+}
+
+function updateTax(index, value) {
+    lineItems[index].taxRate = parseFloat(value) || 0;
+    calculateLine(index);
+    updateTotals();
+}
+
+function calculateLine(index) {
+    const item = lineItems[index];
+    const baseAmount = item.quantity * item.unitPrice;
+    const taxAmount = baseAmount * (item.taxRate / 100);
+    item.amount = baseAmount + taxAmount;
+}
+
+function updateTotals() {
+    let subtotal = 0, totalTax = 0;
+    
+    lineItems.forEach(item => {
+        const baseAmount = item.quantity * item.unitPrice;
+        subtotal += baseAmount;
+        totalTax += baseAmount * (item.taxRate / 100);
+    });
+    
+    const grandTotal = subtotal + totalTax;
+    
+    document.getElementById('subtotal').textContent = '₹' + subtotal.toLocaleString('en-IN', {minimumFractionDigits: 2});
+    document.getElementById('totalTax').textContent = '₹' + totalTax.toLocaleString('en-IN', {minimumFractionDigits: 2});
+    document.getElementById('grandTotal').textContent = '₹' + grandTotal.toLocaleString('en-IN', {minimumFractionDigits: 2});
+    
+    document.getElementById('itemCount').textContent = lineItems.length;
+    document.getElementById('summarySubtotal').textContent = '₹' + subtotal.toLocaleString('en-IN', {minimumFractionDigits: 2});
+    document.getElementById('summaryTax').textContent = '₹' + totalTax.toLocaleString('en-IN', {minimumFractionDigits: 2});
+    document.getElementById('summaryTotal').textContent = '₹' + grandTotal.toLocaleString('en-IN', {minimumFractionDigits: 2});
+}
+
+document.getElementById('addLineBtn').addEventListener('click', addLine);
+
+document.getElementById('poForm').addEventListener('submit', function(e) {
+    if (lineItems.length === 0) {
+        e.preventDefault();
+        alert('Please add at least one line item');
+        return;
+    }
+    document.getElementById('itemsJson').value = JSON.stringify(lineItems);
+});
+
+// Add initial line
+addLine();
+</script>

@@ -1,0 +1,195 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0"><%= vendor.name %></h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/finance">Finance</a></li>
+                    <li class="breadcrumb-item"><a href="/finance/vendors">Vendors</a></li>
+                    <li class="breadcrumb-item active"><%= vendor.vendorCode || vendor.name %></li>
+                </ol>
+            </nav>
+        </div>
+        <a href="/finance/vendors/<%= vendor.id %>/edit" class="btn btn-primary">
+            <i class="fas fa-edit me-2"></i>Edit
+        </a>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Vendor Profile -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-building me-2"></i>Vendor Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Vendor Name</label>
+                            <p class="fw-semibold mb-0"><%= vendor.name %></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Vendor Code</label>
+                            <p class="fw-semibold mb-0"><%= vendor.vendorCode || '-' %></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Email</label>
+                            <p class="mb-0"><a href="mailto:<%= vendor.email %>"><%= vendor.email %></a></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Phone</label>
+                            <p class="mb-0"><%= vendor.phone || '-' %></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Contact Person</label>
+                            <p class="mb-0"><%= vendor.contactPerson || '-' %></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Website</label>
+                            <p class="mb-0">
+                                <% if (vendor.website) { %>
+                                    <a href="<%= vendor.website %>" target="_blank"><%= vendor.website %></a>
+                                <% } else { %>
+                                    -
+                                <% } %>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tax Information -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-file-invoice me-2"></i>Tax Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">GSTIN</label>
+                            <p class="mb-0"><%= vendor.gstin || '-' %></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">PAN</label>
+                            <p class="mb-0"><%= vendor.pan || '-' %></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">TDS Applicable</label>
+                            <p class="mb-0">
+                                <span class="badge bg-<%= vendor.tdsApplicable ? 'success' : 'secondary' %>">
+                                    <%= vendor.tdsApplicable ? 'Yes' : 'No' %>
+                                </span>
+                            </p>
+                        </div>
+                        <% if (vendor.tdsApplicable) { %>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">TDS Rate</label>
+                            <p class="mb-0"><%= vendor.tdsRate || 0 %>%</p>
+                        </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Address -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-map-marker-alt me-2"></i>Address</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">
+                        <%= vendor.address || '' %><br>
+                        <%= vendor.city ? vendor.city + ', ' : '' %>
+                        <%= vendor.state || '' %> - <%= vendor.pincode || '' %><br>
+                        <%= vendor.country || 'India' %>
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Status Card -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-info-circle me-2"></i>Status</h5>
+                </div>
+                <div class="card-body text-center">
+                    <span class="badge bg-<%= vendor.isActive ? 'success' : 'secondary' %> px-3 py-2 fs-6">
+                        <%= vendor.isActive ? 'Active' : 'Inactive' %>
+                    </span>
+                </div>
+            </div>
+            
+            <!-- Payment Info -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-credit-card me-2"></i>Payment Info</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label text-muted">Payment Terms</label>
+                        <p class="mb-0">Net <%= vendor.paymentTerms || 30 %> Days</p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted">Currency</label>
+                        <p class="mb-0"><%= vendor.currency || 'INR' %></p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Bank Details -->
+            <% if (vendor.bankName || vendor.bankAccountNumber) { %>
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-university me-2"></i>Bank Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-2">
+                        <label class="form-label text-muted mb-0">Bank</label>
+                        <p class="mb-2"><%= vendor.bankName || '-' %></p>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label text-muted mb-0">Account</label>
+                        <p class="mb-2"><%= vendor.bankAccountNumber || '-' %></p>
+                    </div>
+                    <div>
+                        <label class="form-label text-muted mb-0">IFSC</label>
+                        <p class="mb-0"><%= vendor.bankIfsc || '-' %></p>
+                    </div>
+                </div>
+            </div>
+            <% } %>
+            
+            <!-- Notes -->
+            <% if (vendor.notes) { %>
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-sticky-note me-2"></i>Notes</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0"><%= vendor.notes %></p>
+                </div>
+            </div>
+            <% } %>
+            
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="/finance/vendors/<%= vendor.id %>/edit" class="btn btn-outline-primary">
+                            <i class="fas fa-edit me-2"></i>Edit Vendor
+                        </a>
+                        <a href="/finance/vendors" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Vendors
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

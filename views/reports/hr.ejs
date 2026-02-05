@@ -1,0 +1,114 @@
+<div class="container-fluid py-4">
+    <div class="page-header d-print-none">
+        <div>
+            <h1 class="h3 mb-0">HR Reports</h1>
+            <p class="text-muted mb-0">Employee metrics, attendance, and payroll summary</p>
+        </div>
+        <div>
+            <button onclick="window.print()" class="btn btn-outline-secondary">
+                <i class="fas fa-print me-2"></i>Print Report
+            </button>
+        </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm border-start border-4 border-primary">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase mb-2">Total Employees</h6>
+                    <h3 class="mb-0">0</h3>
+                    <small class="text-muted">Active workforce</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm border-start border-4 border-success">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase mb-2">Present Today</h6>
+                    <h3 class="mb-0">0</h3>
+                    <small class="text-muted">Clocked in</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm border-start border-4 border-warning">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase mb-2">On Leave</h6>
+                    <h3 class="mb-0">0</h3>
+                    <small class="text-muted">Approved leaves today</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm border-start border-4 border-info">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase mb-2">Departments</h6>
+                    <h3 class="mb-0">0</h3>
+                    <small class="text-muted">Active departments</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-transparent">
+                    <h5 class="card-title mb-0">Employees by Department</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="deptChart" height="150"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-transparent">
+                    <h5 class="card-title mb-0">Attendance Trend (Last 7 Days)</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="attendanceChart" height="150"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info -->
+    <div class="alert alert-light border small text-muted">
+        <i class="fas fa-info-circle me-2"></i>
+        HR data is aggregated from Employees, Departments, Attendance, and Leave modules.
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    new Chart(document.getElementById('deptChart'), {
+        type: 'pie',
+        data: {
+            labels: ['Engineering', 'Sales', 'HR', 'Finance', 'Operations'],
+            datasets: [{
+                data: [40, 25, 10, 15, 10],
+                backgroundColor: ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#6c757d']
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'right' } } }
+    });
+
+    new Chart(document.getElementById('attendanceChart'), {
+        type: 'line',
+        data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [{
+                label: 'Present',
+                data: [45, 48, 47, 50, 42, 10, 5],
+                borderColor: '#198754',
+                backgroundColor: 'rgba(25, 135, 84, 0.1)',
+                fill: true,
+                tension: 0.3
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+</script>

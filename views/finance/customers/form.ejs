@@ -1,0 +1,267 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0"><%= customer ? 'Edit Customer' : 'New Customer' %></h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/finance">Finance</a></li>
+                    <li class="breadcrumb-item"><a href="/finance/customers">Customers</a></li>
+                    <li class="breadcrumb-item active"><%= customer ? 'Edit' : 'New' %></li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    
+    <form action="<%= customer ? '/finance/customers/' + customer.id : '/finance/customers' %>" method="POST" class="needs-validation" novalidate>
+        <% if (customer) { %><input type="hidden" name="_method" value="PUT"><% } %>
+        
+        <div class="row">
+            <!-- Main Form -->
+            <div class="col-lg-8">
+                <!-- Basic Information -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-user me-2"></i>Basic Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Customer Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="name" required
+                                       value="<%= customer ? customer.name : '' %>" placeholder="Company or individual name">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Customer Code</label>
+                                <input type="text" class="form-control" name="customerCode"
+                                       value="<%= customer ? customer.customerCode : '' %>" placeholder="Auto-generated if blank">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Email <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control" name="email" required
+                                       value="<%= customer ? customer.email : '' %>" placeholder="primary@email.com">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Phone</label>
+                                <input type="tel" class="form-control" name="phone"
+                                       value="<%= customer ? customer.phone : '' %>" placeholder="+91 XXXXX XXXXX">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Website</label>
+                                <input type="url" class="form-control" name="website"
+                                       value="<%= customer ? customer.website : '' %>" placeholder="https://example.com">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Contact Person</label>
+                                <input type="text" class="form-control" name="contactPerson"
+                                       value="<%= customer ? customer.contactPerson : '' %>" placeholder="Primary contact name">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tax Information -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-file-invoice me-2"></i>Tax Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">GSTIN</label>
+                                <input type="text" class="form-control" name="gstin" maxlength="15"
+                                       value="<%= customer ? customer.gstin : '' %>" placeholder="22AAAAA0000A1Z5"
+                                       pattern="[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">PAN</label>
+                                <input type="text" class="form-control" name="pan" maxlength="10"
+                                       value="<%= customer ? customer.pan : '' %>" placeholder="AAAAA0000A"
+                                       pattern="[A-Z]{5}[0-9]{4}[A-Z]{1}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Tax Exempt</label>
+                                <select class="form-select" name="taxExempt">
+                                    <option value="false" <%= customer && customer.taxExempt ? '' : 'selected' %>>No</option>
+                                    <option value="true" <%= customer && customer.taxExempt ? 'selected' : '' %>>Yes</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Billing Address -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-map-marker-alt me-2"></i>Billing Address</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Street Address</label>
+                                <textarea class="form-control" name="billingAddress" rows="2"
+                                          placeholder="Street address, building, floor"><%= customer ? customer.billingAddress : '' %></textarea>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">City</label>
+                                <input type="text" class="form-control" name="billingCity"
+                                       value="<%= customer ? customer.billingCity : '' %>">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">State</label>
+                                <input type="text" class="form-control" name="billingState"
+                                       value="<%= customer ? customer.billingState : '' %>">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">PIN Code</label>
+                                <input type="text" class="form-control" name="billingPincode" maxlength="6"
+                                       value="<%= customer ? customer.billingPincode : '' %>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Country</label>
+                                <input type="text" class="form-control" name="billingCountry"
+                                       value="<%= customer ? customer.billingCountry : 'India' %>">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Shipping Address -->
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0"><i class="fas fa-shipping-fast me-2"></i>Shipping Address</h5>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="sameAsBilling" onchange="copyBillingAddress()">
+                            <label class="form-check-label" for="sameAsBilling">Same as billing</label>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Street Address</label>
+                                <textarea class="form-control" name="shippingAddress" id="shippingAddress" rows="2"
+                                          placeholder="Street address, building, floor"><%= customer ? customer.shippingAddress : '' %></textarea>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">City</label>
+                                <input type="text" class="form-control" name="shippingCity" id="shippingCity"
+                                       value="<%= customer ? customer.shippingCity : '' %>">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">State</label>
+                                <input type="text" class="form-control" name="shippingState" id="shippingState"
+                                       value="<%= customer ? customer.shippingState : '' %>">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">PIN Code</label>
+                                <input type="text" class="form-control" name="shippingPincode" id="shippingPincode" maxlength="6"
+                                       value="<%= customer ? customer.shippingPincode : '' %>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Country</label>
+                                <input type="text" class="form-control" name="shippingCountry" id="shippingCountry"
+                                       value="<%= customer ? customer.shippingCountry : 'India' %>">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Credit & Payment -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-credit-card me-2"></i>Credit & Payment</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Credit Limit (₹)</label>
+                            <input type="number" class="form-control" name="creditLimit" step="0.01" min="0"
+                                   value="<%= customer ? customer.creditLimit : '0' %>">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Payment Terms (Days)</label>
+                            <select class="form-select" name="paymentTerms">
+                                <option value="0" <%= customer && customer.paymentTerms == 0 ? 'selected' : '' %>>Due on Receipt</option>
+                                <option value="7" <%= customer && customer.paymentTerms == 7 ? 'selected' : '' %>>Net 7</option>
+                                <option value="15" <%= customer && customer.paymentTerms == 15 ? 'selected' : '' %>>Net 15</option>
+                                <option value="30" <%= !customer || customer.paymentTerms == 30 ? 'selected' : '' %>>Net 30</option>
+                                <option value="45" <%= customer && customer.paymentTerms == 45 ? 'selected' : '' %>>Net 45</option>
+                                <option value="60" <%= customer && customer.paymentTerms == 60 ? 'selected' : '' %>>Net 60</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Currency</label>
+                            <select class="form-select" name="currency">
+                                <option value="INR" <%= !customer || customer.currency === 'INR' ? 'selected' : '' %>>INR - Indian Rupee</option>
+                                <option value="USD" <%= customer && customer.currency === 'USD' ? 'selected' : '' %>>USD - US Dollar</option>
+                                <option value="EUR" <%= customer && customer.currency === 'EUR' ? 'selected' : '' %>>EUR - Euro</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Status -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-toggle-on me-2"></i>Status</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-check form-switch">
+                            <input type="checkbox" class="form-check-input" name="isActive" id="isActive"
+                                   <%= !customer || customer.isActive ? 'checked' : '' %>>
+                            <label class="form-check-label" for="isActive">Active Customer</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Notes -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-sticky-note me-2"></i>Notes</h5>
+                    </div>
+                    <div class="card-body">
+                        <textarea class="form-control" name="notes" rows="4" placeholder="Internal notes about this customer"><%= customer ? customer.notes : '' %></textarea>
+                    </div>
+                </div>
+                
+                <!-- Actions -->
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-save me-2"></i><%= customer ? 'Update Customer' : 'Create Customer' %>
+                    </button>
+                    <a href="/finance/customers" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+function copyBillingAddress() {
+    const checked = document.getElementById('sameAsBilling').checked;
+    if (checked) {
+        document.getElementById('shippingAddress').value = document.querySelector('[name="billingAddress"]').value;
+        document.getElementById('shippingCity').value = document.querySelector('[name="billingCity"]').value;
+        document.getElementById('shippingState').value = document.querySelector('[name="billingState"]').value;
+        document.getElementById('shippingPincode').value = document.querySelector('[name="billingPincode"]').value;
+        document.getElementById('shippingCountry').value = document.querySelector('[name="billingCountry"]').value;
+    }
+}
+
+// Bootstrap validation
+(function() {
+    'use strict';
+    const forms = document.querySelectorAll('.needs-validation');
+    Array.prototype.slice.call(forms).forEach(function(form) {
+        form.addEventListener('submit', function(event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+})();
+</script>

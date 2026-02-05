@@ -1,0 +1,56 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0">Profit & Loss Statement</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/finance">Finance</a></li>
+                    <li class="breadcrumb-item"><a href="/finance/reports">Reports</a></li>
+                    <li class="breadcrumb-item active">P&L</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="/finance/reports/pl?format=pdf&start=<%= startDate %>&end=<%= endDate %>" class="btn btn-danger">
+            <i class="fas fa-file-pdf me-2"></i>Download PDF
+        </a>
+    </div>
+    
+    <!-- Date Filter -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3 align-items-end">
+                <div class="col-md-3"><label class="form-label">From Date</label><input type="date" class="form-control" name="start" value="<%= startDate %>"></div>
+                <div class="col-md-3"><label class="form-label">To Date</label><input type="date" class="form-control" name="end" value="<%= endDate %>"></div>
+                <div class="col-md-2"><button type="submit" class="btn btn-primary"><i class="fas fa-filter me-2"></i>Apply</button></div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- P&L Statement -->
+    <div class="card">
+        <div class="card-header text-center"><h5 class="mb-0">Profit & Loss Statement</h5><small class="text-muted"><%= startDate %> to <%= endDate %></small></div>
+        <div class="card-body">
+            <table class="table table-borderless">
+                <tbody>
+                    <!-- Income Section -->
+                    <tr class="table-light"><td colspan="2"><strong>INCOME</strong></td></tr>
+                    <tr><td class="ps-4">Sales Revenue</td><td class="text-end">₹<%= (totalIncome || 0).toLocaleString('en-IN') %></td></tr>
+                    <tr class="border-top"><td class="ps-4"><strong>Total Income</strong></td><td class="text-end"><strong>₹<%= (totalIncome || 0).toLocaleString('en-IN') %></strong></td></tr>
+                    
+                    <tr><td colspan="2">&nbsp;</td></tr>
+                    
+                    <!-- Expenses Section -->
+                    <tr class="table-light"><td colspan="2"><strong>EXPENSES</strong></td></tr>
+                    <tr><td class="ps-4 text-muted">No expenses recorded</td><td class="text-end">₹0</td></tr>
+                    <tr class="border-top"><td class="ps-4"><strong>Total Expenses</strong></td><td class="text-end"><strong>₹<%= (totalExpenses || 0).toLocaleString('en-IN') %></strong></td></tr>
+                    
+                    <tr><td colspan="2">&nbsp;</td></tr>
+                    
+                    <!-- Net Profit -->
+                    <tr class="table-success fs-5"><td><strong>NET PROFIT</strong></td><td class="text-end"><strong>₹<%= (netProfit || 0).toLocaleString('en-IN') %></strong></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

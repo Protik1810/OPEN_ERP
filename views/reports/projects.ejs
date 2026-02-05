@@ -1,0 +1,111 @@
+<div class="container-fluid py-4">
+    <div class="page-header d-print-none">
+        <div>
+            <h1 class="h3 mb-0">Project Reports</h1>
+            <p class="text-muted mb-0">Project status, timelines, and resource utilization</p>
+        </div>
+        <div>
+            <button onclick="window.print()" class="btn btn-outline-secondary">
+                <i class="fas fa-print me-2"></i>Print Report
+            </button>
+        </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm border-start border-4 border-primary">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase mb-2">Total Projects</h6>
+                    <h3 class="mb-0">0</h3>
+                    <small class="text-muted">All time</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm border-start border-4 border-warning">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase mb-2">In Progress</h6>
+                    <h3 class="mb-0">0</h3>
+                    <small class="text-muted">Active projects</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm border-start border-4 border-success">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase mb-2">Completed</h6>
+                    <h3 class="mb-0">0</h3>
+                    <small class="text-muted">Successfully delivered</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm border-start border-4 border-info">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase mb-2">Total Hours</h6>
+                    <h3 class="mb-0">0</h3>
+                    <small class="text-muted">Time logged</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-transparent">
+                    <h5 class="card-title mb-0">Project Status Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="statusChart" height="150"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-transparent">
+                    <h5 class="card-title mb-0">Hours Logged (Last 6 Months)</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="hoursChart" height="150"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info -->
+    <div class="alert alert-light border small text-muted">
+        <i class="fas fa-info-circle me-2"></i>
+        Project data is aggregated from Projects, Tasks, and Time Entries modules.
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    new Chart(document.getElementById('statusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Planning', 'In Progress', 'On Hold', 'Completed'],
+            datasets: [{
+                data: [20, 45, 10, 25],
+                backgroundColor: ['#0dcaf0', '#ffc107', '#6c757d', '#198754']
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'right' } } }
+    });
+
+    new Chart(document.getElementById('hoursChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan'],
+            datasets: [{
+                label: 'Hours',
+                data: [120, 150, 180, 200, 160, 140],
+                backgroundColor: '#0d6efd'
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+</script>

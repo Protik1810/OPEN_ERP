@@ -1,0 +1,78 @@
+<div class="container-fluid py-4">
+    <div class="page-header mb-4">
+        <div>
+            <h1 class="h3 mb-0"><%= expense ? 'Edit Expense Claim' : 'New Expense Claim' %></h1>
+            <p class="text-muted mb-0"><%= expense ? 'Update your claim details' : 'Submit a new reimbursement request' %></p>
+        </div>
+        <div>
+            <a href="/hr/expenses" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Back to List</a>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <form action="<%= expense ? '/hr/expenses/' + expense.id : '/hr/expenses' %>" method="POST" enctype="multipart/form-data">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Date</label>
+                                <input type="date" class="form-control" name="date" required 
+                                    value="<%= expense ? expense.date : new Date().toISOString().split('T')[0] %>">
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label">Category</label>
+                                <select class="form-select" name="category" required>
+                                    <option value="">Select Category</option>
+                                    <% const categories = ['Travel', 'Meals', 'Accommodation', 'Supplies', 'Other']; %>
+                                    <% categories.forEach(cat => { %>
+                                        <option value="<%= cat %>" <%= expense && expense.category === cat ? 'selected' : '' %>><%= cat %></option>
+                                    <% }); %>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">Currency</label>
+                                <select class="form-select" name="currency">
+                                    <option value="INR" <%= expense && expense.currency === 'INR' ? 'selected' : '' %>>INR (₹)</option>
+                                    <option value="USD" <%= expense && expense.currency === 'USD' ? 'selected' : '' %>>USD ($)</option>
+                                    <option value="EUR" <%= expense && expense.currency === 'EUR' ? 'selected' : '' %>>EUR (€)</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-8">
+                                <label class="form-label">Amount</label>
+                                <input type="number" class="form-control" name="amount" step="0.01" min="0" required 
+                                    value="<%= expense ? expense.amount : '' %>">
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label">Description</label>
+                                <textarea class="form-control" name="description" rows="3" required><%= expense ? expense.description : '' %></textarea>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label">Receipt Upload</label>
+                                <input type="file" class="form-control" name="receipt" accept="image/*,.pdf" <%= !expense ? 'required' : '' %>>
+                                <% if (expense && expense.receiptPath) { %>
+                                    <div class="form-text mt-2">
+                                        Current receipt: <a href="<%= expense.receiptPath %>" target="_blank">View</a>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end mt-4">
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="fas fa-paper-plane me-2"></i><%= expense ? 'Update Claim' : 'Submit Claim' %>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

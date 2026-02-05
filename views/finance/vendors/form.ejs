@@ -1,0 +1,235 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0"><%= vendor ? 'Edit Vendor' : 'New Vendor' %></h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/finance">Finance</a></li>
+                    <li class="breadcrumb-item"><a href="/finance/vendors">Vendors</a></li>
+                    <li class="breadcrumb-item active"><%= vendor ? 'Edit' : 'New' %></li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    
+    <form action="<%= vendor ? '/finance/vendors/' + vendor.id : '/finance/vendors' %>" method="POST" class="needs-validation" novalidate>
+        <% if (vendor) { %><input type="hidden" name="_method" value="PUT"><% } %>
+        
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Basic Information -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-truck me-2"></i>Basic Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Vendor Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="name" required
+                                       value="<%= vendor ? vendor.name : '' %>" placeholder="Company name">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Vendor Code</label>
+                                <input type="text" class="form-control" name="vendorCode"
+                                       value="<%= vendor ? vendor.vendorCode : '' %>" placeholder="Auto-generated if blank">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Email <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control" name="email" required
+                                       value="<%= vendor ? vendor.email : '' %>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Phone</label>
+                                <input type="tel" class="form-control" name="phone"
+                                       value="<%= vendor ? vendor.phone : '' %>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Contact Person</label>
+                                <input type="text" class="form-control" name="contactPerson"
+                                       value="<%= vendor ? vendor.contactPerson : '' %>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Website</label>
+                                <input type="url" class="form-control" name="website"
+                                       value="<%= vendor ? vendor.website : '' %>">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tax Information -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-file-invoice me-2"></i>Tax Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">GSTIN</label>
+                                <input type="text" class="form-control" name="gstin" maxlength="15"
+                                       value="<%= vendor ? vendor.gstin : '' %>" placeholder="22AAAAA0000A1Z5">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">PAN</label>
+                                <input type="text" class="form-control" name="pan" maxlength="10"
+                                       value="<%= vendor ? vendor.pan : '' %>" placeholder="AAAAA0000A">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">TDS Applicable</label>
+                                <select class="form-select" name="tdsApplicable">
+                                    <option value="false" <%= vendor && vendor.tdsApplicable ? '' : 'selected' %>>No</option>
+                                    <option value="true" <%= vendor && vendor.tdsApplicable ? 'selected' : '' %>>Yes</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">TDS Rate (%)</label>
+                                <input type="number" class="form-control" name="tdsRate" step="0.01" min="0" max="30"
+                                       value="<%= vendor ? vendor.tdsRate : 0 %>">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Address -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-map-marker-alt me-2"></i>Address</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Street Address</label>
+                                <textarea class="form-control" name="address" rows="2"><%= vendor ? vendor.address : '' %></textarea>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">City</label>
+                                <input type="text" class="form-control" name="city"
+                                       value="<%= vendor ? vendor.city : '' %>">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">State</label>
+                                <input type="text" class="form-control" name="state"
+                                       value="<%= vendor ? vendor.state : '' %>">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">PIN Code</label>
+                                <input type="text" class="form-control" name="pincode" maxlength="6"
+                                       value="<%= vendor ? vendor.pincode : '' %>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Country</label>
+                                <input type="text" class="form-control" name="country"
+                                       value="<%= vendor ? vendor.country : 'India' %>">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Payment Details -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-credit-card me-2"></i>Payment Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Payment Terms (Days)</label>
+                            <select class="form-select" name="paymentTerms">
+                                <option value="0" <%= vendor && vendor.paymentTerms == 0 ? 'selected' : '' %>>Due on Receipt</option>
+                                <option value="7" <%= vendor && vendor.paymentTerms == 7 ? 'selected' : '' %>>Net 7</option>
+                                <option value="15" <%= vendor && vendor.paymentTerms == 15 ? 'selected' : '' %>>Net 15</option>
+                                <option value="30" <%= !vendor || vendor.paymentTerms == 30 ? 'selected' : '' %>>Net 30</option>
+                                <option value="45" <%= vendor && vendor.paymentTerms == 45 ? 'selected' : '' %>>Net 45</option>
+                                <option value="60" <%= vendor && vendor.paymentTerms == 60 ? 'selected' : '' %>>Net 60</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Currency</label>
+                            <select class="form-select" name="currency">
+                                <option value="INR" <%= !vendor || vendor.currency === 'INR' ? 'selected' : '' %>>INR - Indian Rupee</option>
+                                <option value="USD" <%= vendor && vendor.currency === 'USD' ? 'selected' : '' %>>USD - US Dollar</option>
+                                <option value="EUR" <%= vendor && vendor.currency === 'EUR' ? 'selected' : '' %>>EUR - Euro</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Bank Details -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-university me-2"></i>Bank Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Bank Name</label>
+                            <input type="text" class="form-control" name="bankName"
+                                   value="<%= vendor ? vendor.bankName : '' %>">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Account Number</label>
+                            <input type="text" class="form-control" name="bankAccountNumber"
+                                   value="<%= vendor ? vendor.bankAccountNumber : '' %>">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">IFSC Code</label>
+                            <input type="text" class="form-control" name="bankIfsc" maxlength="11"
+                                   value="<%= vendor ? vendor.bankIfsc : '' %>" placeholder="ABCD0001234">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Status -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-toggle-on me-2"></i>Status</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-check form-switch">
+                            <input type="checkbox" class="form-check-input" name="isActive" id="isActive"
+                                   <%= !vendor || vendor.isActive ? 'checked' : '' %>>
+                            <label class="form-check-label" for="isActive">Active Vendor</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Notes -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-sticky-note me-2"></i>Notes</h5>
+                    </div>
+                    <div class="card-body">
+                        <textarea class="form-control" name="notes" rows="3"><%= vendor ? vendor.notes : '' %></textarea>
+                    </div>
+                </div>
+                
+                <!-- Actions -->
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-save me-2"></i><%= vendor ? 'Update Vendor' : 'Create Vendor' %>
+                    </button>
+                    <a href="/finance/vendors" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+(function() {
+    'use strict';
+    const forms = document.querySelectorAll('.needs-validation');
+    Array.prototype.slice.call(forms).forEach(function(form) {
+        form.addEventListener('submit', function(event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+})();
+</script>

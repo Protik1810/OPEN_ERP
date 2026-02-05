@@ -1,0 +1,160 @@
+<div class="container-fluid py-4">
+    <div class="page-header d-print-none">
+        <div>
+            <h1 class="h3 mb-0">Payslip</h1>
+            <p class="text-muted mb-0">
+                <%= payroll.month %> <%= payroll.year %> | <%= payroll.employee.firstName %> <%= payroll.employee.lastName %>
+            </p>
+        </div>
+        <div>
+            <button onclick="window.print()" class="btn btn-outline-secondary me-2">
+                <i class="fas fa-print me-2"></i>Print
+            </button>
+            <a href="/hr/payroll" class="btn btn-primary">
+                <i class="fas fa-arrow-left me-2"></i>Back
+            </a>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm" style="max-width: 900px; margin: 0 auto;">
+        <div class="card-body p-5">
+            <!-- Header -->
+            <div class="text-center mb-5">
+                <h4 class="fw-bold mb-0" style="color: var(--primary-color);">OPEN ERP</h4>
+                <p class="text-muted">Payslip for the month of <%= payroll.month %> <%= payroll.year %></p>
+            </div>
+
+            <!-- Employee Info -->
+            <div class="row mb-5 border-bottom pb-4">
+                <div class="col-md-6">
+                    <h6 class="text-uppercase text-muted fw-bold small mb-3">Employee Details</h6>
+                    <table class="table table-sm table-borderless mb-0">
+                        <tr>
+                            <td class="text-muted ps-0" style="width: 120px;">Name:</td>
+                            <td class="fw-bold"><%= payroll.employee.firstName %> <%= payroll.employee.lastName %></td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted ps-0">Employee ID:</td>
+                            <td><%= payroll.employee.employeeId %></td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted ps-0">Department:</td>
+                            <td><%= payroll.employee.department ? payroll.employee.department.name : '-' %></td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted ps-0">Designation:</td>
+                            <td><%= payroll.employee.designation %></td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <h6 class="text-uppercase text-muted fw-bold small mb-3">Payment Details</h6>
+                    <table class="table table-sm table-borderless mb-0 align-right-table ms-auto" style="width: auto;">
+                        <tr>
+                            <td class="text-muted text-start pe-4">Payment Date:</td>
+                            <td class="fw-bold text-end"><%= new Date(payroll.paymentDate).toLocaleDateString() %></td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted text-start pe-4">Bank:</td>
+                            <td class="text-end"><%= payroll.employee.bankName || 'N/A' %></td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted text-start pe-4">Account No:</td>
+                            <td class="text-end">****<%= (payroll.employee.accountNumber || '0000').slice(-4) %></td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted text-start pe-4">Status:</td>
+                            <td class="text-end">
+                                <span class="badge bg-success bg-opacity-10 text-success"><%= payroll.status.toUpperCase() %></span>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Salary Details -->
+            <div class="row g-0 border rounded mb-4">
+                <div class="col-md-6 border-end">
+                    <div class="p-3 bg-light border-bottom text-center fw-bold">Earnings</div>
+                    <div class="p-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Basic Salary</span>
+                            <span>₹<%= parseFloat(payroll.basicSalary).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>House Rent Allowance (HRA)</span>
+                            <span>₹<%= parseFloat(payroll.hra).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Special Allowances</span>
+                            <span>₹<%= parseFloat(payroll.allowances).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Bonus</span>
+                            <span>₹<%= parseFloat(payroll.bonus).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-3 bg-light border-bottom text-center fw-bold">Deductions</div>
+                    <div class="p-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Provident Fund</span>
+                            <span>₹<%= parseFloat(payroll.pfDeduction).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Income Tax (TDS)</span>
+                            <span>₹<%= parseFloat(payroll.taxDeduction).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Other Deductions</span>
+                            <span>₹<%= parseFloat(payroll.otherDeductions).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Total -->
+            <div class="row mb-5">
+                <div class="col-md-6"></div>
+                <div class="col-md-6">
+                    <div class="card bg-primary text-white border-0">
+                        <div class="card-body d-flex justify-content-between align-items-center p-4">
+                            <h5 class="mb-0">Net Payable</h5>
+                            <h3 class="mb-0">₹<%= parseFloat(payroll.netPay).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="text-center text-muted small mt-5 pt-5 border-top">
+                <p>This is a computer-generated payslip and does not require a signature.</p>
+                <p class="mb-0">OPEN ERP • Your Company Address • contact@openerp.com</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Print Styles */
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    .card, .card * {
+        visibility: visible;
+    }
+    .card {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+        border: 1px solid #ddd !important;
+    }
+    .d-print-none {
+        display: none !important;
+    }
+}
+</style>

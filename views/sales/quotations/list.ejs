@@ -1,0 +1,82 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0">Quotations</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/sales">Sales</a></li>
+                    <li class="breadcrumb-item active">Quotations</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="/sales/quotations/new" class="btn btn-primary"><i class="fas fa-plus me-2"></i>New Quotation</a>
+    </div>
+    
+    <!-- Quotations Table -->
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Quotation #</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Valid Until</th>
+                            <th class="text-end">Amount</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (quotations && quotations.length > 0) { %>
+                            <% quotations.forEach(q => { 
+                                const isExpired = new Date(q.validUntil) < new Date() && !['accepted', 'converted'].includes(q.status);
+                            %>
+                            <tr>
+                                <td><a href="/sales/quotations/<%= q.id %>"><strong><%= q.quotationNumber %></strong></a></td>
+                                <td><%= q.customer ? q.customer.name : '-' %></td>
+                                <td><%= new Date(q.quotationDate).toLocaleDateString('en-IN') %></td>
+                                <td class="<%= isExpired ? 'text-danger' : '' %>"><%= new Date(q.validUntil).toLocaleDateString('en-IN') %></td>
+                                <td class="text-end fw-bold">₹<%= (q.totalAmount || 0).toLocaleString('en-IN') %></td>
+                                <td>
+                                    <% const colors = { draft: 'secondary', sent: 'info', accepted: 'success', rejected: 'danger', expired: 'warning', converted: 'primary' }; %>
+                                    <span class="badge bg-<%= colors[q.status] || 'secondary' %>"><%= q.status %></span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="/sales/quotations/<%= q.id %>" class="btn btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
+                                        <% if (q.status === 'draft' || q.status === 'sent') { %>
+                                        <form action="/sales/quotations/<%= q.id %>/convert" method="POST" class="d-inline">
+                                            <button type="submit" class="btn btn-outline-success" title="Convert to Order"><i class="fas fa-exchange-alt"></i></button>
+                                        </form>
+                                        <% } %>
+                                    </div>
+                                </td>
+                            </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <i class="fas fa-file-invoice fa-3x text-muted mb-3"></i>
+                                    <p class="text-muted mb-0">No quotations found</p>
+                                    <a href="/sales/quotations/new" class="btn btn-primary mt-3">Create First Quotation</a>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <% if (totalPages > 1) { %>
+        <div class="card-footer">
+            <nav><ul class="pagination pagination-sm mb-0 justify-content-center">
+                <% for (let i = 1; i <= totalPages; i++) { %>
+                <li class="page-item <%= currentPage === i ? 'active' : '' %>"><a class="page-link" href="?page=<%= i %>"><%= i %></a></li>
+                <% } %>
+            </ul></nav>
+        </div>
+        <% } %>
+    </div>
+</div>

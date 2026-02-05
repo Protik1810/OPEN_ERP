@@ -1,0 +1,214 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0"><%= purchaseOrder.poNumber || 'PO-' + purchaseOrder.id.substring(0, 8).toUpperCase() %></h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/inventory">Inventory</a></li>
+                    <li class="breadcrumb-item"><a href="/inventory/purchase-orders">Purchase Orders</a></li>
+                    <li class="breadcrumb-item active"><%= purchaseOrder.poNumber || purchaseOrder.id.substring(0, 8) %></li>
+                </ol>
+            </nav>
+        </div>
+        <div>
+            <% if (purchaseOrder.status === 'draft' || purchaseOrder.status === 'pending_approval') { %>
+            <form action="/inventory/purchase-orders/<%= purchaseOrder.id %>/approve" method="POST" class="d-inline">
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-check me-2"></i>Approve
+                </button>
+            </form>
+            <% } %>
+            <button onclick="window.print()" class="btn btn-outline-secondary">
+                <i class="fas fa-print me-2"></i>Print
+            </button>
+        </div>
+    </div>
+    
+    <% 
+    const statusColors = {
+        draft: 'secondary',
+        pending_approval: 'warning',
+        approved: 'info',
+        sent: 'primary',
+        partially_received: 'warning',
+        received: 'success',
+        cancelled: 'danger'
+    };
+    %>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- PO Details -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0"><i class="fas fa-file-invoice me-2"></i>Purchase Order Details</h5>
+                    <span class="badge bg-<%= statusColors[purchaseOrder.status] || 'secondary' %> fs-6">
+                        <%= purchaseOrder.status ? purchaseOrder.status.replace('_', ' ').toUpperCase() : 'DRAFT' %>
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Vendor</label>
+                            <p class="fw-semibold mb-0"><%= purchaseOrder.vendor ? purchaseOrder.vendor.name : '-' %></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">PO Number</label>
+                            <p class="mb-0"><%= purchaseOrder.poNumber || '-' %></p>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted">Order Date</label>
+                            <p class="mb-0"><%= purchaseOrder.orderDate ? new Date(purchaseOrder.orderDate).toLocaleDateString('en-IN') : '-' %></p>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted">Expected Delivery</label>
+                            <p class="mb-0"><%= purchaseOrder.expectedDate ? new Date(purchaseOrder.expectedDate).toLocaleDateString('en-IN') : '-' %></p>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted">Warehouse</label>
+                            <p class="mb-0"><%= purchaseOrder.warehouse ? purchaseOrder.warehouse.name : '-' %></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Line Items -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-list me-2"></i>Line Items</h5>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Product</th>
+                                <th class="text-end">Qty</th>
+                                <th class="text-end">Unit Price</th>
+                                <th class="text-end">Tax</th>
+                                <th class="text-end">Amount</th>
+                                <% if (['approved', 'partially_received', 'received'].includes(purchaseOrder.status)) { %>
+                                <th class="text-end">Received</th>
+                                <% } %>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (purchaseOrder.lines && purchaseOrder.lines.length > 0) { %>
+                                <% purchaseOrder.lines.forEach((line, index) => { %>
+                                <tr>
+                                    <td><%= index + 1 %></td>
+                                    <td>
+                                        <%= line.product ? line.product.name : (line.description || '-') %>
+                                        <% if (line.product) { %><br><small class="text-muted"><%= line.product.sku %></small><% } %>
+                                    </td>
+                                    <td class="text-end"><%= line.quantity %> <%= line.unit || 'PCS' %></td>
+                                    <td class="text-end">₹<%= parseFloat(line.unitPrice || 0).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></td>
+                                    <td class="text-end"><%= line.taxRate || 0 %>%</td>
+                                    <td class="text-end">₹<%= parseFloat(line.totalAmount || 0).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></td>
+                                    <% if (['approved', 'partially_received', 'received'].includes(purchaseOrder.status)) { %>
+                                    <td class="text-end">
+                                        <span class="badge bg-<%= parseFloat(line.receivedQuantity || 0) >= parseFloat(line.quantity) ? 'success' : 'warning' %>">
+                                            <%= line.receivedQuantity || 0 %> / <%= line.quantity %>
+                                        </span>
+                                    </td>
+                                    <% } %>
+                                </tr>
+                                <% }); %>
+                            <% } else { %>
+                                <tr><td colspan="7" class="text-center py-3 text-muted">No line items</td></tr>
+                            <% } %>
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr>
+                                <td colspan="<%= ['approved', 'partially_received', 'received'].includes(purchaseOrder.status) ? 5 : 4 %>" class="text-end"><strong>Subtotal:</strong></td>
+                                <td class="text-end">₹<%= parseFloat(purchaseOrder.subtotal || 0).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></td>
+                                <% if (['approved', 'partially_received', 'received'].includes(purchaseOrder.status)) { %><td></td><% } %>
+                            </tr>
+                            <tr>
+                                <td colspan="<%= ['approved', 'partially_received', 'received'].includes(purchaseOrder.status) ? 5 : 4 %>" class="text-end"><strong>Tax (GST):</strong></td>
+                                <td class="text-end">₹<%= parseFloat(purchaseOrder.taxAmount || 0).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></td>
+                                <% if (['approved', 'partially_received', 'received'].includes(purchaseOrder.status)) { %><td></td><% } %>
+                            </tr>
+                            <tr>
+                                <td colspan="<%= ['approved', 'partially_received', 'received'].includes(purchaseOrder.status) ? 5 : 4 %>" class="text-end"><strong>Total:</strong></td>
+                                <td class="text-end text-primary fw-bold">₹<%= parseFloat(purchaseOrder.totalAmount || 0).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></td>
+                                <% if (['approved', 'partially_received', 'received'].includes(purchaseOrder.status)) { %><td></td><% } %>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+            
+            <% if (purchaseOrder.notes) { %>
+            <!-- Notes -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-sticky-note me-2"></i>Notes</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0"><%= purchaseOrder.notes %></p>
+                </div>
+            </div>
+            <% } %>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Summary Card -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0"><i class="fas fa-receipt me-2"></i>Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Line Items:</span>
+                        <span><%= purchaseOrder.lines ? purchaseOrder.lines.length : 0 %></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal:</span>
+                        <span>₹<%= parseFloat(purchaseOrder.subtotal || 0).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Tax:</span>
+                        <span>₹<%= parseFloat(purchaseOrder.taxAmount || 0).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <strong>Total:</strong>
+                        <strong class="text-primary fs-5">₹<%= parseFloat(purchaseOrder.totalAmount || 0).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></strong>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-bolt me-2"></i>Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <% if (purchaseOrder.status === 'approved') { %>
+                        <a href="/inventory/purchase-orders/<%= purchaseOrder.id %>/receive" class="btn btn-success">
+                            <i class="fas fa-truck me-2"></i>Receive Goods
+                        </a>
+                        <% } %>
+                        <button onclick="window.print()" class="btn btn-outline-primary">
+                            <i class="fas fa-print me-2"></i>Print PO
+                        </button>
+                        <a href="/inventory/purchase-orders" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to List
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    .page-header button, .page-header form, .col-lg-4:last-child, nav, .sidebar { display: none !important; }
+    .col-lg-8 { width: 100% !important; max-width: 100% !important; }
+}
+</style>

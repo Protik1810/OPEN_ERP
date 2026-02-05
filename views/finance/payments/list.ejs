@@ -1,0 +1,106 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0">Payments</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/finance">Finance</a></li>
+                    <li class="breadcrumb-item active">Payments</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="/finance/payments/new" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Record Payment
+        </a>
+    </div>
+    
+    <!-- Payments Table -->
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Reference</th>
+                            <th>Customer</th>
+                            <th>Invoice</th>
+                            <th>Method</th>
+                            <th class="text-end">Amount</th>
+                            <th>Status</th>
+                            <th width="80">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (typeof payments !== 'undefined' && payments.length > 0) { %>
+                            <% payments.forEach(payment => { %>
+                            <tr>
+                                <td><%= new Date(payment.paymentDate).toLocaleDateString('en-IN') %></td>
+                                <td><%= payment.referenceNumber || '-' %></td>
+                                <td>
+                                    <% if (payment.invoice && payment.invoice.customer) { %>
+                                        <a href="/finance/customers/<%= payment.invoice.customer.id %>">
+                                            <%= payment.invoice.customer.name %>
+                                        </a>
+                                    <% } else { %>
+                                        -
+                                    <% } %>
+                                </td>
+                                <td>
+                                    <% if (payment.invoice) { %>
+                                        <a href="/finance/invoices/<%= payment.invoice.id %>"><%= payment.invoice.invoiceNumber %></a>
+                                    <% } else { %>
+                                        -
+                                    <% } %>
+                                </td>
+                                <td><span class="badge bg-light text-dark"><%= payment.paymentMethod %></span></td>
+                                <td class="text-end text-success">₹<%= parseFloat(payment.amount).toLocaleString('en-IN') %></td>
+                                <td>
+                                    <% const statusColors = { pending: 'warning', completed: 'success', failed: 'danger', refunded: 'secondary' }; %>
+                                    <span class="badge bg-<%= statusColors[payment.status] || 'secondary' %>"><%= payment.status %></span>
+                                </td>
+                                <td>
+                                    <a href="/finance/payments/<%= payment.id %>" class="btn btn-sm btn-outline-primary" title="View">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="8" class="text-center py-5">
+                                    <i class="fas fa-money-bill-wave fa-3x text-muted mb-3"></i>
+                                    <p class="text-muted mb-3">No payments recorded yet</p>
+                                    <a href="/finance/payments/new" class="btn btn-primary">
+                                        <i class="fas fa-plus me-2"></i>Record Your First Payment
+                                    </a>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <% if (typeof totalPages !== 'undefined' && totalPages > 1) { %>
+        <div class="card-footer">
+            <nav>
+                <ul class="pagination mb-0 justify-content-center">
+                    <li class="page-item <%= currentPage <= 1 ? 'disabled' : '' %>">
+                        <a class="page-link" href="?page=<%= currentPage - 1 %>">Previous</a>
+                    </li>
+                    <% for (let i = 1; i <= totalPages; i++) { %>
+                        <li class="page-item <%= i === currentPage ? 'active' : '' %>">
+                            <a class="page-link" href="?page=<%= i %>"><%= i %></a>
+                        </li>
+                    <% } %>
+                    <li class="page-item <%= currentPage >= totalPages ? 'disabled' : '' %>">
+                        <a class="page-link" href="?page=<%= currentPage + 1 %>">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+        <% } %>
+    </div>
+</div>

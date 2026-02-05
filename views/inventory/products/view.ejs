@@ -1,0 +1,190 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0"><%= product.name %></h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/inventory">Inventory</a></li>
+                    <li class="breadcrumb-item"><a href="/inventory/products">Products</a></li>
+                    <li class="breadcrumb-item active"><%= product.sku %></li>
+                </ol>
+            </nav>
+        </div>
+        <a href="/inventory/products/<%= product.id %>/edit" class="btn btn-primary">
+            <i class="fas fa-edit me-2"></i>Edit Product
+        </a>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Product Details -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-box me-2"></i>Product Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Product Name</label>
+                            <p class="fw-semibold mb-0"><%= product.name %></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">SKU</label>
+                            <p class="mb-0"><code><%= product.sku %></code></p>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label text-muted">Description</label>
+                            <p class="mb-0"><%= product.description || '-' %></p>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted">Category</label>
+                            <p class="mb-0"><%= product.category ? product.category.name : '-' %></p>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted">HSN Code</label>
+                            <p class="mb-0"><%= product.hsnCode || '-' %></p>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted">Barcode</label>
+                            <p class="mb-0"><%= product.barcode || '-' %></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Pricing -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-rupee-sign me-2"></i>Pricing</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label text-muted">Cost Price</label>
+                            <p class="mb-0">₹<%= parseFloat(product.costPrice || 0).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></p>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label text-muted">Selling Price</label>
+                            <p class="mb-0 text-primary fw-bold">₹<%= parseFloat(product.sellingPrice || 0).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></p>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label text-muted">MRP</label>
+                            <p class="mb-0">₹<%= parseFloat(product.mrp || 0).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></p>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label text-muted">GST Rate</label>
+                            <p class="mb-0"><%= product.gstRate || 18 %>%</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Stock Levels by Warehouse -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0"><i class="fas fa-warehouse me-2"></i>Stock Levels</h5>
+                    <span class="badge bg-primary fs-6">Total: <%= typeof totalStock !== 'undefined' ? totalStock : 0 %> <%= product.uom || 'PCS' %></span>
+                </div>
+                <div class="card-body p-0">
+                    <% if (product.inventoryItems && product.inventoryItems.length > 0) { %>
+                    <table class="table mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Warehouse</th>
+                                <th class="text-end">Quantity</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% product.inventoryItems.forEach(item => { %>
+                            <tr>
+                                <td><%= item.warehouse ? item.warehouse.name : 'Unknown' %></td>
+                                <td class="text-end"><%= parseFloat(item.quantity || 0).toLocaleString('en-IN') %> <%= product.uom || 'PCS' %></td>
+                                <td>
+                                    <% const qty = parseFloat(item.quantity || 0); %>
+                                    <span class="badge bg-<%= qty <= 0 ? 'danger' : qty <= (product.reorderLevel || 10) ? 'warning' : 'success' %>">
+                                        <%= qty <= 0 ? 'Out of Stock' : qty <= (product.reorderLevel || 10) ? 'Low Stock' : 'In Stock' %>
+                                    </span>
+                                </td>
+                            </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                    <% } else { %>
+                    <div class="text-center py-4 text-muted">
+                        <i class="fas fa-box-open fa-2x mb-2"></i>
+                        <p class="mb-0">No stock entries yet</p>
+                    </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Status Card -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-info-circle me-2"></i>Status</h5>
+                </div>
+                <div class="card-body text-center">
+                    <span class="badge bg-<%= product.isActive ? 'success' : 'secondary' %> px-4 py-2 fs-6 mb-3">
+                        <%= product.isActive ? 'Active' : 'Inactive' %>
+                    </span>
+                    <div class="text-start">
+                        <p class="mb-2"><i class="fas fa-check-circle text-<%= product.trackInventory ? 'success' : 'muted' %> me-2"></i>Track Inventory: <%= product.trackInventory ? 'Yes' : 'No' %></p>
+                        <p class="mb-0"><i class="fas fa-<%= product.productType === 'service' ? 'concierge-bell' : 'box' %> text-muted me-2"></i>Type: <%= product.productType || 'Goods' %></p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Inventory Settings -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-cog me-2"></i>Inventory Settings</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label text-muted">Unit of Measure</label>
+                        <p class="mb-0"><%= product.uom || 'PCS' %></p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted">Reorder Level</label>
+                        <p class="mb-0"><%= product.reorderLevel || 10 %></p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted">Reorder Quantity</label>
+                        <p class="mb-0"><%= product.reorderQuantity || 50 %></p>
+                    </div>
+                    <% if (product.weight) { %>
+                    <div>
+                        <label class="form-label text-muted">Weight</label>
+                        <p class="mb-0"><%= product.weight %> kg</p>
+                    </div>
+                    <% } %>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="/inventory/stock/adjust?productId=<%= product.id %>" class="btn btn-outline-success">
+                            <i class="fas fa-exchange-alt me-2"></i>Adjust Stock
+                        </a>
+                        <a href="/inventory/purchase-orders/new?productId=<%= product.id %>" class="btn btn-outline-primary">
+                            <i class="fas fa-shopping-cart me-2"></i>Create PO
+                        </a>
+                        <a href="/inventory/products/<%= product.id %>/edit" class="btn btn-outline-secondary">
+                            <i class="fas fa-edit me-2"></i>Edit Product
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

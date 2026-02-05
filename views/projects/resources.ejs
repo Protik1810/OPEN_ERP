@@ -1,0 +1,125 @@
+<div class="container-fluid py-4">
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0">Resource Allocation</h1>
+            <p class="text-muted mb-0">Manage team members and project assignments</p>
+        </div>
+        <a href="/projects" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Projects
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <!-- Team Availability -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0"><i class="fas fa-users me-2 text-primary"></i>Team Allocation</h5>
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-primary active" data-view="week">Week</button>
+                        <button class="btn btn-outline-primary" data-view="month">Month</button>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Team Member</th>
+                                    <th>Current Project</th>
+                                    <th>Utilization</th>
+                                    <th>Available Hours</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (typeof employees !== 'undefined' && employees.length > 0) { %>
+                                    <% employees.forEach(emp => { %>
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="avatar avatar-sm bg-primary text-white rounded-circle me-2 d-flex align-items-center justify-content-center" style="width:35px;height:35px;">
+                                                        <%= emp.firstName ? emp.firstName.charAt(0) : 'E' %>
+                                                    </div>
+                                                    <div>
+                                                        <div class="fw-semibold"><%= emp.firstName %> <%= emp.lastName %></div>
+                                                        <small class="text-muted"><%= emp.position || 'Team Member' %></small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td><%= emp.currentProject || 'Unassigned' %></td>
+                                            <td>
+                                                <div class="progress" style="height: 6px; width: 100px;">
+                                                    <div class="progress-bar bg-<%= emp.utilization > 80 ? 'danger' : emp.utilization > 50 ? 'warning' : 'success' %>" 
+                                                         style="width: <%= emp.utilization || 0 %>%"></div>
+                                                </div>
+                                                <small class="text-muted"><%= emp.utilization || 0 %>%</small>
+                                            </td>
+                                            <td><%= emp.availableHours || 40 %> hrs</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary" title="Assign to Project">
+                                                    <i class="fas fa-plus"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                <% } else { %>
+                                    <tr>
+                                        <td colspan="5" class="text-center py-4 text-muted">
+                                            <i class="fas fa-users fa-2x mb-2"></i>
+                                            <p class="mb-0">No employees found. Add employees in HR module.</p>
+                                        </td>
+                                    </tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Allocation Summary -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-transparent">
+                    <h5 class="card-title mb-0"><i class="fas fa-chart-pie me-2 text-info"></i>Allocation Summary</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="allocationChart" height="200"></canvas>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent">
+                    <h5 class="card-title mb-0"><i class="fas fa-exclamation-triangle me-2 text-warning"></i>Alerts</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning mb-2 py-2">
+                        <small><i class="fas fa-user-clock me-2"></i>2 team members over-allocated</small>
+                    </div>
+                    <div class="alert alert-info mb-0 py-2">
+                        <small><i class="fas fa-user-check me-2"></i>3 team members available</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    new Chart(document.getElementById('allocationChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Allocated', 'Available', 'Over-allocated'],
+            datasets: [{
+                data: [60, 30, 10],
+                backgroundColor: ['#0d6efd', '#198754', '#dc3545']
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+</script>

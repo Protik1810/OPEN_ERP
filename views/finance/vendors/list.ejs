@@ -1,0 +1,133 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0">Vendors</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/finance">Finance</a></li>
+                    <li class="breadcrumb-item active">Vendors</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="/finance/vendors/new" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Add Vendor
+        </a>
+    </div>
+    
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" class="form-control" name="search" placeholder="Search vendors..." 
+                           value="<%= typeof query !== 'undefined' ? query.search : '' %>">
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" name="status">
+                        <option value="">All Status</option>
+                        <option value="active" <%= typeof query !== 'undefined' && query.status === 'active' ? 'selected' : '' %>>Active</option>
+                        <option value="inactive" <%= typeof query !== 'undefined' && query.status === 'inactive' ? 'selected' : '' %>>Inactive</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-search me-1"></i>Filter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Vendors Table -->
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Vendor</th>
+                            <th>Contact</th>
+                            <th>Phone</th>
+                            <th>Payable</th>
+                            <th>Status</th>
+                            <th width="100">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (typeof vendors !== 'undefined' && vendors.length > 0) { %>
+                            <% vendors.forEach(vendor => { %>
+                            <tr>
+                                <td>
+                                    <a href="/finance/vendors/<%= vendor.id %>" class="fw-semibold text-decoration-none">
+                                        <%= vendor.name %>
+                                    </a>
+                                    <% if (vendor.vendorCode) { %>
+                                        <br><small class="text-muted"><%= vendor.vendorCode %></small>
+                                    <% } %>
+                                </td>
+                                <td>
+                                    <%= vendor.email || '-' %><br>
+                                    <small class="text-muted"><%= vendor.contactPerson || '' %></small>
+                                </td>
+                                <td><%= vendor.phone || '-' %></td>
+                                <td>
+                                    <% const payable = parseFloat(vendor.outstandingPayable || 0); %>
+                                    <span class="<%= payable > 0 ? 'text-danger' : 'text-muted' %>">
+                                        ₹<%= payable.toLocaleString('en-IN') %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-<%= vendor.isActive ? 'success' : 'secondary' %>">
+                                        <%= vendor.isActive ? 'Active' : 'Inactive' %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="/finance/vendors/<%= vendor.id %>" class="btn btn-outline-primary" title="View">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="/finance/vendors/<%= vendor.id %>/edit" class="btn btn-outline-secondary" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="6" class="text-center py-5">
+                                    <i class="fas fa-truck fa-3x text-muted mb-3"></i>
+                                    <p class="text-muted mb-3">No vendors found</p>
+                                    <a href="/finance/vendors/new" class="btn btn-primary">
+                                        <i class="fas fa-plus me-2"></i>Add Your First Vendor
+                                    </a>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <% if (typeof totalPages !== 'undefined' && totalPages > 1) { %>
+        <div class="card-footer">
+            <nav>
+                <ul class="pagination mb-0 justify-content-center">
+                    <li class="page-item <%= currentPage <= 1 ? 'disabled' : '' %>">
+                        <a class="page-link" href="?page=<%= currentPage - 1 %>">Previous</a>
+                    </li>
+                    <% for (let i = 1; i <= totalPages; i++) { %>
+                        <li class="page-item <%= i === currentPage ? 'active' : '' %>">
+                            <a class="page-link" href="?page=<%= i %>"><%= i %></a>
+                        </li>
+                    <% } %>
+                    <li class="page-item <%= currentPage >= totalPages ? 'disabled' : '' %>">
+                        <a class="page-link" href="?page=<%= currentPage + 1 %>">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+        <% } %>
+    </div>
+</div>

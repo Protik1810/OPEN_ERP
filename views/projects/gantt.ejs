@@ -1,0 +1,78 @@
+<div class="container-fluid py-4">
+    <div class="page-header mb-4">
+        <div>
+            <h1 class="h3 mb-0">Project Timeline</h1>
+            <p class="text-muted mb-0">Gantt chart visualization of active projects</p>
+        </div>
+        <div>
+            <div class="btn-group" role="group">
+                <button type="button" class="btn btn-outline-secondary" onclick="gantt.change_view_mode('Day')">Day</button>
+                <button type="button" class="btn btn-outline-secondary" onclick="gantt.change_view_mode('Week')">Week</button>
+                <button type="button" class="btn btn-outline-secondary active" onclick="gantt.change_view_mode('Month')">Month</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body overflow-auto">
+            <svg id="gantt"></svg>
+        </div>
+    </div>
+</div>
+
+<!-- Frappe Gantt CSS/JS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/frappe-gantt/0.6.1/frappe-gantt.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/frappe-gantt/0.6.1/frappe-gantt.min.js"></script>
+
+<script>
+    const projects = JSON.parse(`<%- JSON.stringify(projects).replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$/g, '\\$') %>`);
+    
+    // Transform data for Frappe Gantt
+    const tasks = projects.map(p => ({
+        id: 'P-' + p.id,
+        name: p.name,
+        start: p.startDate ? p.startDate.split('T')[0] : new Date().toISOString().split('T')[0],
+        end: p.endDate ? p.endDate.split('T')[0] : new Date(new Date().getTime() + 7*24*60*60*1000).toISOString().split('T')[0],
+        progress: 50, // Mock progress or calculate from tasks
+        dependencies: '',
+        custom_class: 'bar-milestone' // Optional
+    }));
+    
+    // Add sub-tasks if needed, or just project level for now
+    
+    if (tasks.length > 0) {
+        var gantt = new Gantt("#gantt", tasks, {
+            header_height: 50,
+            column_width: 30,
+            step: 24,
+            view_modes: ['Quarter Day', 'Half Day', 'Day', 'Week', 'Month'],
+            bar_height: 20,
+            bar_corner_radius: 3,
+            arrow_curve: 5,
+            padding: 18,
+            view_mode: 'Month',
+            date_format: 'YYYY-MM-DD',
+            custom_popup_html: function(task) {
+                return `
+                <div class="details-container">
+                    <h5>${task.name}</h5>
+                    <p>Expected to finish by ${task.end}</p>
+                    <p>${task.progress}% completed!</p>
+                </div>
+                `;
+            }
+        });
+    } else {
+        document.getElementById('gantt').innerHTML = '<div class="text-center text-muted py-5">No active projects with dates found.</div>';
+    }
+</script>
+
+<style>
+    /* Custom overrides for Gantt */
+    .gantt .bar-label {
+        fill: #444;
+    }
+    .gantt .bar-milestone .bar {
+        fill: #0d6efd;
+    }
+</style>

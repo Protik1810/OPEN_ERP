@@ -1,0 +1,135 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0"><%= opportunity ? 'Edit Opportunity' : 'New Opportunity' %></h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/sales">Sales</a></li>
+                    <li class="breadcrumb-item"><a href="/sales/opportunities">Opportunities</a></li>
+                    <li class="breadcrumb-item active"><%= opportunity ? 'Edit' : 'New' %></li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    
+    <form action="/sales/opportunities<%= opportunity ? '/' + opportunity.id : '' %>" method="POST">
+        <% if (opportunity) { %><input type="hidden" name="_method" value="PUT"><% } %>
+        
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Opportunity Details -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-handshake me-2"></i>Opportunity Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Opportunity Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="name" value="<%= opportunity ? opportunity.name : '' %>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Customer</label>
+                                <select class="form-select" name="customerId">
+                                    <option value="">-- Select Customer --</option>
+                                    <% if (typeof customers !== 'undefined') { %>
+                                        <% customers.forEach(c => { %>
+                                            <option value="<%= c.id %>" <%= opportunity && opportunity.customerId === c.id ? 'selected' : '' %>><%= c.name %></option>
+                                        <% }); %>
+                                    <% } %>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Lead (if from lead)</label>
+                                <select class="form-select" name="leadId">
+                                    <option value="">-- Select Lead --</option>
+                                    <% if (typeof leads !== 'undefined') { %>
+                                        <% leads.forEach(l => { %>
+                                            <option value="<%= l.id %>" <%= opportunity && opportunity.leadId === l.id ? 'selected' : '' %>><%= l.firstName %> <%= l.lastName %> - <%= l.company %></option>
+                                        <% }); %>
+                                    <% } %>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Description</label>
+                                <textarea class="form-control" name="description" rows="3"><%= opportunity ? opportunity.description : '' %></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Financial Details -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-rupee-sign me-2"></i>Financial Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Expected Amount <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text">₹</span>
+                                    <input type="number" class="form-control" name="amount" step="0.01" value="<%= opportunity ? opportunity.amount : '' %>" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Probability (%)</label>
+                                <input type="number" class="form-control" name="probability" min="0" max="100" value="<%= opportunity ? opportunity.probability : 50 %>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Expected Close Date</label>
+                                <input type="date" class="form-control" name="expectedCloseDate" value="<%= opportunity && opportunity.expectedCloseDate ? new Date(opportunity.expectedCloseDate).toISOString().split('T')[0] : '' %>">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Stage & Status -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-flag me-2"></i>Stage</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Pipeline Stage</label>
+                            <select class="form-select" name="stage">
+                                <option value="qualification" <%= opportunity && opportunity.stage === 'qualification' ? 'selected' : '' %>>Qualification</option>
+                                <option value="proposal" <%= opportunity && opportunity.stage === 'proposal' ? 'selected' : '' %>>Proposal</option>
+                                <option value="negotiation" <%= opportunity && opportunity.stage === 'negotiation' ? 'selected' : '' %>>Negotiation</option>
+                                <option value="closed_won" <%= opportunity && opportunity.stage === 'closed_won' ? 'selected' : '' %>>Closed Won</option>
+                                <option value="closed_lost" <%= opportunity && opportunity.stage === 'closed_lost' ? 'selected' : '' %>>Closed Lost</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Source</label>
+                            <select class="form-select" name="source">
+                                <option value="">-- Select --</option>
+                                <option value="website" <%= opportunity && opportunity.source === 'website' ? 'selected' : '' %>>Website</option>
+                                <option value="referral" <%= opportunity && opportunity.source === 'referral' ? 'selected' : '' %>>Referral</option>
+                                <option value="cold_call" <%= opportunity && opportunity.source === 'cold_call' ? 'selected' : '' %>>Cold Call</option>
+                                <option value="trade_show" <%= opportunity && opportunity.source === 'trade_show' ? 'selected' : '' %>>Trade Show</option>
+                                <option value="social_media" <%= opportunity && opportunity.source === 'social_media' ? 'selected' : '' %>>Social Media</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Actions -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save me-2"></i><%= opportunity ? 'Update' : 'Create' %> Opportunity
+                            </button>
+                            <a href="/sales/opportunities" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>

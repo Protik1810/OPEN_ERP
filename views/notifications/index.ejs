@@ -1,0 +1,84 @@
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">Notifications</h1>
+                <% if (typeof unreadNotificationCount !== 'undefined' && unreadNotificationCount > 0) { %>
+                    <a href="/notifications/mark-all-read" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-check-double me-2"></i>Mark All Read
+                    </a>
+                <% } %>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="list-group list-group-flush">
+                    <% if (allNotifications && allNotifications.length > 0) { %>
+                        <% allNotifications.forEach(notification => { %>
+                            <div class="list-group-item list-group-item-action p-4 <%= notification.isRead ? '' : 'bg-light' %>">
+                                <div class="d-flex w-100 justify-content-between align-items-start">
+                                    <div class="d-flex">
+                                        <div class="flex-shrink-0 me-3">
+                                            <div class="avatar-circle fs-5 bg-<%= notification.type || 'primary' %>-light text-<%= notification.type || 'primary' %>">
+                                                <i class="fas fa-<%= notification.type === 'danger' ? 'exclamation' : (notification.type === 'success' ? 'check' : 'info') %>"></i>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <h5 class="mb-1 <%= notification.isRead ? 'fw-normal' : 'fw-bold' %>">
+                                                <%= notification.title %>
+                                                <% if (!notification.isRead) { %>
+                                                    <span class="badge bg-primary rounded-pill ms-2" style="font-size: 0.6rem;">NEW</span>
+                                                <% } %>
+                                            </h5>
+                                            <p class="mb-1 text-muted"><%= notification.message %></p>
+                                            <small class="text-secondary">
+                                                <i class="far fa-clock me-1"></i><%= new Date(notification.createdAt).toLocaleString() %>
+                                            </small>
+                                            <% if (notification.link) { %>
+                                                <div class="mt-2">
+                                                    <a href="<%= notification.link %>" class="btn btn-sm btn-link px-0 text-decoration-none">View Details <i class="fas fa-arrow-right ms-1"></i></a>
+                                                </div>
+                                            <% } %>
+                                        </div>
+                                    </div>
+                                    <% if (!notification.isRead) { %>
+                                        <a href="/notifications/<%= notification.id %>/read" class="btn btn-icon btn-sm text-muted" data-bs-toggle="tooltip" title="Mark as read">
+                                            <i class="fas fa-check"></i>
+                                        </a>
+                                    <% } %>
+                                </div>
+                            </div>
+                        <% }); %>
+                    <% } else { %>
+                        <div class="text-center py-5">
+                            <div class="mb-3 text-muted opacity-25">
+                                <i class="far fa-bell-slash fa-4x"></i>
+                            </div>
+                            <h5 class="text-muted">No notifications found</h5>
+                            <p class="text-secondary small">You're all caught up!</p>
+                        </div>
+                    <% } %>
+                </div>
+                
+                <% if (totalPages > 1) { %>
+                    <div class="card-footer bg-white border-top-0 py-3">
+                        <nav aria-label="Page navigation">
+                            <ul class="pagination justify-content-center mb-0">
+                                <li class="page-item <%= currentPage === 1 ? 'disabled' : '' %>">
+                                    <a class="page-link" href="?page=<%= currentPage - 1 %>">Previous</a>
+                                </li>
+                                <% for(let i = 1; i <= totalPages; i++) { %>
+                                    <li class="page-item <%= currentPage === i ? 'active' : '' %>">
+                                        <a class="page-link" href="?page=<%= i %>"><%= i %></a>
+                                    </li>
+                                <% } %>
+                                <li class="page-item <%= currentPage === totalPages ? 'disabled' : '' %>">
+                                    <a class="page-link" href="?page=<%= currentPage + 1 %>">Next</a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>

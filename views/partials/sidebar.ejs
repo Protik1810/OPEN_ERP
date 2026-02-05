@@ -1,0 +1,97 @@
+<nav id="sidebar">
+    <div class="sidebar-header d-flex justify-content-center align-items-center px-3">
+        <a href="/dashboard" class="text-decoration-none d-flex align-items-center justify-content-center w-100">
+            <span class="sidebar-brand fw-bold text-white" style="font-size: 1.5rem;">OPEN ERP</span>
+        </a>
+    </div>
+
+    <ul class="list-unstyled components">
+        <li class="<%= typeof activePage !== 'undefined' && activePage === 'dashboard' ? 'active' : '' %>">
+            <a href="/dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        </li>
+
+        <li>
+            <a href="#financeSubmenu" data-bs-toggle="collapse" aria-expanded="false" class="dropdown-toggle">
+                <i class="fas fa-rupee-sign"></i> Finance
+            </a>
+            <ul class="collapse list-unstyled" id="financeSubmenu">
+                <li><a href="/finance">Overview</a></li>
+                <li><a href="/finance/invoices">Invoices</a></li>
+                <li><a href="/finance/customers">Customers</a></li>
+                <li><a href="/finance/vendors">Vendors</a></li>
+                <li><a href="/finance/payments">Payments</a></li>
+                <li><a href="/finance/accounts">Chart of Accounts</a></li>
+            </ul>
+        </li>
+
+        <li>
+            <a href="#inventorySubmenu" data-bs-toggle="collapse" aria-expanded="false" class="dropdown-toggle">
+                <i class="fas fa-boxes"></i> Inventory
+            </a>
+            <ul class="collapse list-unstyled" id="inventorySubmenu">
+                <li><a href="/inventory">Overview</a></li>
+                <li><a href="/inventory/products">Products</a></li>
+                <li><a href="/inventory/stock">Stock Levels</a></li>
+                <li><a href="/inventory/purchase-orders">Purchase Orders</a></li>
+                <li><a href="/inventory/adjustments">Stock Adjustments</a></li>
+                <li><a href="/inventory/transfers">Stock Transfers</a></li>
+            </ul>
+        </li>
+
+        <li>
+            <a href="#salesSubmenu" data-bs-toggle="collapse" aria-expanded="false" class="dropdown-toggle">
+                <i class="fas fa-chart-line"></i> Sales
+            </a>
+            <ul class="collapse list-unstyled" id="salesSubmenu">
+                <li><a href="/sales">Overview</a></li>
+                <li><a href="/sales/quotations">Quotations</a></li>
+                <li><a href="/sales/orders">Sales Orders</a></li>
+                <li><a href="/sales/leads">Leads</a></li>
+                <li><a href="/sales/opportunities">Opportunities</a></li>
+            </ul>
+        </li>
+
+        <li>
+            <a href="#hrSubmenu" data-bs-toggle="collapse" aria-expanded="false" class="dropdown-toggle">
+                <i class="fas fa-users-cog"></i> HR
+            </a>
+            <ul class="collapse list-unstyled" id="hrSubmenu">
+                <li><a href="/hr">Overview</a></li>
+                <li><a href="/hr/employees">Employees</a></li>
+                <li><a href="/hr/departments">Departments</a></li>
+                <li><a href="/hr/leaves">Leave Requests</a></li>
+                <li><a href="/hr/payroll">Payroll</a></li>
+            </ul>
+        </li>
+
+        <li>
+            <a href="#projectsSubmenu" data-bs-toggle="collapse" aria-expanded="false" class="dropdown-toggle">
+                <i class="fas fa-project-diagram"></i> Projects
+            </a>
+            <ul class="collapse list-unstyled" id="projectsSubmenu">
+                <li><a href="/projects">Overview</a></li>
+                <li><a href="/projects/list">All Projects</a></li>
+                <li><a href="/projects/new">New Project</a></li>
+            </ul>
+        </li>
+
+        <li class="<%= typeof activePage !== 'undefined' && activePage === 'reports' ? 'active' : '' %>">
+            <a href="/reports"><i class="fas fa-file-alt"></i> Reports</a>
+        </li>
+
+        <% if (typeof user !== 'undefined' && user.roles && user.roles.some(r => r.name === 'super_admin' || r.name === 'admin')) { %>
+        <li>
+            <a href="#settingsSubmenu" data-bs-toggle="collapse" aria-expanded="false" class="dropdown-toggle">
+                <i class="fas fa-cog"></i> Settings
+            </a>
+            <ul class="collapse list-unstyled" id="settingsSubmenu">
+                <li><a href="/settings">Dashboard</a></li>
+                <li><a href="/settings/users">Users</a></li>
+                <li><a href="/settings/roles">Roles</a></li>
+                <li><a href="/settings/audit-logs">Audit Logs</a></li>
+                <li><a href="/settings/general">General Settings</a></li>
+            </ul>
+        </li>
+        <% } %>
+    </ul>
+</nav>

@@ -1,0 +1,229 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="h3 mb-0">Finance</h1>
+            <p class="text-muted">Financial management overview</p>
+        </div>
+    </div>
+    
+    <!-- KPI Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-subtitle mb-2 opacity-75">Accounts Receivable</h6>
+                            <h2 class="mb-0">₹<%= (stats.totalReceivable || 0).toLocaleString('en-IN') %></h2>
+                            <small><%= stats.pendingInvoices || 0 %> pending invoices</small>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-arrow-down"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card bg-danger text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-subtitle mb-2 opacity-75">Accounts Payable</h6>
+                            <h2 class="mb-0">₹<%= (stats.totalPayable || 0).toLocaleString('en-IN') %></h2>
+                            <small><%= stats.pendingBills || 0 %> pending bills</small>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-arrow-up"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-subtitle mb-2 opacity-75">Revenue (This Month)</h6>
+                            <h2 class="mb-0">₹<%= (stats.monthlyRevenue || 0).toLocaleString('en-IN') %></h2>
+                            <small><span class="<%= (stats.revenueGrowth || 0) >= 0 ? 'text-light' : 'text-warning' %>">
+                                <%= (stats.revenueGrowth || 0) >= 0 ? '+' : '' %><%= stats.revenueGrowth || 0 %>%
+                            </span> vs last month</small>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card bg-warning text-dark">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-subtitle mb-2">Overdue Invoices</h6>
+                            <h2 class="mb-0"><%= stats.overdueCount || 0 %></h2>
+                            <small>₹<%= (stats.overdueAmount || 0).toLocaleString('en-IN') %> total</small>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3 col-6">
+                            <a href="/finance/invoices/new" class="btn btn-outline-primary w-100 py-3">
+                                <i class="fas fa-file-invoice fa-2x mb-2 d-block"></i>
+                                <span>New Invoice</span>
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <a href="/finance/payments/new" class="btn btn-outline-success w-100 py-3">
+                                <i class="fas fa-money-bill fa-2x mb-2 d-block"></i>
+                                <span>Record Payment</span>
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <a href="/finance/customers/new" class="btn btn-outline-info w-100 py-3">
+                                <i class="fas fa-user-plus fa-2x mb-2 d-block"></i>
+                                <span>Add Customer</span>
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <a href="/finance/vendors/new" class="btn btn-outline-warning w-100 py-3">
+                                <i class="fas fa-truck fa-2x mb-2 d-block"></i>
+                                <span>Add Vendor</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Summary</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Total Customers</span>
+                            <strong><%= stats.totalCustomers || 0 %></strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Total Vendors</span>
+                            <strong><%= stats.totalVendors || 0 %></strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Invoices (MTD)</span>
+                            <strong><%= stats.invoicesThisMonth || 0 %></strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Payments (MTD)</span>
+                            <strong><%= stats.paymentsThisMonth || 0 %></strong>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Activity -->
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Recent Invoices</h5>
+                    <a href="/finance/invoices" class="btn btn-sm btn-link">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Invoice #</th>
+                                    <th>Customer</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (typeof recentInvoices !== 'undefined' && recentInvoices.length > 0) { %>
+                                    <% recentInvoices.forEach(inv => { %>
+                                    <tr>
+                                        <td><a href="/finance/invoices/<%= inv.id %>"><%= inv.invoiceNumber %></a></td>
+                                        <td><%= inv.customer ? inv.customer.name : '-' %></td>
+                                        <td>₹<%= parseFloat(inv.totalAmount || 0).toLocaleString('en-IN') %></td>
+                                        <td>
+                                            <% const statusColors = { draft: 'secondary', pending: 'warning', sent: 'info', paid: 'success', overdue: 'danger', cancelled: 'dark' }; %>
+                                            <span class="badge bg-<%= statusColors[inv.status] || 'secondary' %>"><%= inv.status %></span>
+                                        </td>
+                                    </tr>
+                                    <% }); %>
+                                <% } else { %>
+                                    <tr><td colspan="4" class="text-center text-muted py-4">No invoices yet</td></tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Recent Payments</h5>
+                    <a href="/finance/payments" class="btn btn-sm btn-link">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Reference</th>
+                                    <th>Amount</th>
+                                    <th>Method</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (typeof recentPayments !== 'undefined' && recentPayments.length > 0) { %>
+                                    <% recentPayments.forEach(payment => { %>
+                                    <tr>
+                                        <td><%= new Date(payment.paymentDate).toLocaleDateString('en-IN') %></td>
+                                        <td><%= payment.referenceNumber || '-' %></td>
+                                        <td>₹<%= parseFloat(payment.amount || 0).toLocaleString('en-IN') %></td>
+                                        <td><span class="badge bg-light text-dark"><%= payment.paymentMethod %></span></td>
+                                    </tr>
+                                    <% }); %>
+                                <% } else { %>
+                                    <tr><td colspan="4" class="text-center text-muted py-4">No payments yet</td></tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,223 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0"><%= lead ? 'Edit Lead' : 'Add Lead' %></h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/sales">Sales</a></li>
+                    <li class="breadcrumb-item"><a href="/sales/leads">Leads</a></li>
+                    <li class="breadcrumb-item active"><%= lead ? 'Edit' : 'New' %></li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    
+    <form action="<%= lead ? '/sales/leads/' + lead.id : '/sales/leads' %>" method="POST" class="needs-validation" novalidate>
+        <% if (lead) { %><input type="hidden" name="_method" value="PUT"><% } %>
+        
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Contact Information -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-user me-2"></i>Contact Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">First Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="firstName" required
+                                       value="<%= lead ? lead.firstName : '' %>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Last Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="lastName" required
+                                       value="<%= lead ? lead.lastName : '' %>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Email <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control" name="email" required
+                                       value="<%= lead ? lead.email : '' %>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Phone</label>
+                                <input type="tel" class="form-control" name="phone"
+                                       value="<%= lead ? lead.phone : '' %>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Mobile</label>
+                                <input type="tel" class="form-control" name="mobile"
+                                       value="<%= lead ? lead.mobile : '' %>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Job Title</label>
+                                <input type="text" class="form-control" name="jobTitle"
+                                       value="<%= lead ? lead.jobTitle : '' %>">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Company Information -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-building me-2"></i>Company Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Company Name</label>
+                                <input type="text" class="form-control" name="company"
+                                       value="<%= lead ? lead.company : '' %>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Industry</label>
+                                <select class="form-select" name="industry">
+                                    <option value="">-- Select --</option>
+                                    <option value="technology" <%= lead && lead.industry === 'technology' ? 'selected' : '' %>>Technology</option>
+                                    <option value="manufacturing" <%= lead && lead.industry === 'manufacturing' ? 'selected' : '' %>>Manufacturing</option>
+                                    <option value="retail" <%= lead && lead.industry === 'retail' ? 'selected' : '' %>>Retail</option>
+                                    <option value="healthcare" <%= lead && lead.industry === 'healthcare' ? 'selected' : '' %>>Healthcare</option>
+                                    <option value="finance" <%= lead && lead.industry === 'finance' ? 'selected' : '' %>>Finance</option>
+                                    <option value="education" <%= lead && lead.industry === 'education' ? 'selected' : '' %>>Education</option>
+                                    <option value="other" <%= lead && lead.industry === 'other' ? 'selected' : '' %>>Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Website</label>
+                                <input type="url" class="form-control" name="website"
+                                       value="<%= lead ? lead.website : '' %>" placeholder="https://">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Employees</label>
+                                <select class="form-select" name="employees">
+                                    <option value="">-- Select --</option>
+                                    <option value="1-10" <%= lead && lead.employees === '1-10' ? 'selected' : '' %>>1-10</option>
+                                    <option value="11-50" <%= lead && lead.employees === '11-50' ? 'selected' : '' %>>11-50</option>
+                                    <option value="51-200" <%= lead && lead.employees === '51-200' ? 'selected' : '' %>>51-200</option>
+                                    <option value="201-500" <%= lead && lead.employees === '201-500' ? 'selected' : '' %>>201-500</option>
+                                    <option value="500+" <%= lead && lead.employees === '500+' ? 'selected' : '' %>>500+</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Address -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-map-marker-alt me-2"></i>Address</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Street Address</label>
+                                <input type="text" class="form-control" name="address"
+                                       value="<%= lead ? lead.address : '' %>">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">City</label>
+                                <input type="text" class="form-control" name="city"
+                                       value="<%= lead ? lead.city : '' %>">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">State</label>
+                                <input type="text" class="form-control" name="state"
+                                       value="<%= lead ? lead.state : '' %>">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Postal Code</label>
+                                <input type="text" class="form-control" name="postalCode"
+                                       value="<%= lead ? lead.postalCode : '' %>">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Lead Details -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-info-circle me-2"></i>Lead Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" name="status">
+                                <option value="new" <%= !lead || lead.status === 'new' ? 'selected' : '' %>>New</option>
+                                <option value="contacted" <%= lead && lead.status === 'contacted' ? 'selected' : '' %>>Contacted</option>
+                                <option value="qualified" <%= lead && lead.status === 'qualified' ? 'selected' : '' %>>Qualified</option>
+                                <option value="unqualified" <%= lead && lead.status === 'unqualified' ? 'selected' : '' %>>Unqualified</option>
+                                <option value="nurturing" <%= lead && lead.status === 'nurturing' ? 'selected' : '' %>>Nurturing</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Lead Source</label>
+                            <select class="form-select" name="source">
+                                <option value="">-- Select --</option>
+                                <option value="website" <%= lead && lead.source === 'website' ? 'selected' : '' %>>Website</option>
+                                <option value="referral" <%= lead && lead.source === 'referral' ? 'selected' : '' %>>Referral</option>
+                                <option value="advertising" <%= lead && lead.source === 'advertising' ? 'selected' : '' %>>Advertising</option>
+                                <option value="cold_call" <%= lead && lead.source === 'cold_call' ? 'selected' : '' %>>Cold Call</option>
+                                <option value="trade_show" <%= lead && lead.source === 'trade_show' ? 'selected' : '' %>>Trade Show</option>
+                                <option value="social_media" <%= lead && lead.source === 'social_media' ? 'selected' : '' %>>Social Media</option>
+                                <option value="other" <%= lead && lead.source === 'other' ? 'selected' : '' %>>Other</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Estimated Value (₹)</label>
+                            <input type="number" class="form-control" name="estimatedValue" step="0.01" min="0"
+                                   value="<%= lead ? lead.estimatedValue : '' %>">
+                        </div>
+                        <div>
+                            <label class="form-label">Rating</label>
+                            <select class="form-select" name="rating">
+                                <option value="">-- Select --</option>
+                                <option value="hot" <%= lead && lead.rating === 'hot' ? 'selected' : '' %>>🔥 Hot</option>
+                                <option value="warm" <%= lead && lead.rating === 'warm' ? 'selected' : '' %>>🌤️ Warm</option>
+                                <option value="cold" <%= lead && lead.rating === 'cold' ? 'selected' : '' %>>❄️ Cold</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Notes -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-sticky-note me-2"></i>Notes</h5>
+                    </div>
+                    <div class="card-body">
+                        <textarea class="form-control" name="description" rows="4" placeholder="Notes about this lead"><%= lead ? lead.description : '' %></textarea>
+                    </div>
+                </div>
+                
+                <!-- Actions -->
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-save me-2"></i><%= lead ? 'Update Lead' : 'Create Lead' %>
+                    </button>
+                    <a href="/sales/leads" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+(function() {
+    'use strict';
+    const forms = document.querySelectorAll('.needs-validation');
+    Array.prototype.slice.call(forms).forEach(function(form) {
+        form.addEventListener('submit', function(event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+})();
+</script>

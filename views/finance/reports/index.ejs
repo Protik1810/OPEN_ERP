@@ -1,0 +1,81 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0">Financial Reports</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/finance">Finance</a></li>
+                    <li class="breadcrumb-item active">Reports</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    
+    <!-- Report Cards -->
+    <div class="row g-4">
+        <div class="col-lg-4 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center py-4">
+                    <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                        <i class="fas fa-chart-line fa-2x text-success"></i>
+                    </div>
+                    <h5>Profit & Loss</h5>
+                    <p class="text-muted small mb-3">Income statement for any period</p>
+                    <a href="/finance/reports/pl" class="btn btn-success">View Report</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center py-4">
+                    <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                        <i class="fas fa-file-invoice-dollar fa-2x text-primary"></i>
+                    </div>
+                    <h5>Accounts Receivable</h5>
+                    <p class="text-muted small mb-3">Outstanding customer invoices</p>
+                    <a href="/finance/reports/receivables" class="btn btn-primary">View Report</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center py-4">
+                    <div class="bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                        <i class="fas fa-balance-scale fa-2x text-warning"></i>
+                    </div>
+                    <h5>Balance Sheet</h5>
+                    <p class="text-muted small mb-3">Assets, liabilities & equity</p>
+                    <button class="btn btn-warning" disabled>Coming Soon</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center py-4">
+                    <div class="bg-info bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                        <i class="fas fa-money-bill-wave fa-2x text-info"></i>
+                    </div>
+                    <h5>Cash Flow</h5>
+                    <p class="text-muted small mb-3">Cash inflows and outflows</p>
+                    <button class="btn btn-info" disabled>Coming Soon</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Export Section -->
+    <div class="card mt-4">
+        <div class="card-header"><h5 class="card-title mb-0"><i class="fas fa-download me-2"></i>Export Data</h5></div>
+        <div class="card-body">
+            <form action="/finance/export/invoices" method="GET" class="row g-3 align-items-end">
+                <div class="col-md-3"><label class="form-label">From Date</label><input type="date" class="form-control" name="start"></div>
+                <div class="col-md-3"><label class="form-label">To Date</label><input type="date" class="form-control" name="end"></div>
+                <div class="col-md-3"><button type="submit" class="btn btn-outline-success"><i class="fas fa-file-excel me-2"></i>Export Invoices</button></div>
+            </form>
+        </div>
+    </div>
+</div>

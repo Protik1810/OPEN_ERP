@@ -1,0 +1,166 @@
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-8">
+            <div class="page-header mb-4">
+                <div>
+                    <h1 class="h3 mb-0">Process Payroll</h1>
+                    <p class="text-muted mb-0">Calculate salary and generate payslip</p>
+                </div>
+                <a href="/hr/payroll" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to List
+                </a>
+            </div>
+
+            <form action="/hr/payroll" method="POST" class="needs-validation" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-transparent py-3">
+                        <h5 class="card-title mb-0"><i class="fas fa-user mb-1 me-2 text-primary"></i>Employee Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Select Employee</label>
+                                <select class="form-select" name="employeeId" required onchange="updateSalaryDetails(this)">
+                                    <option value="">Choose...</option>
+                                    <% employees.forEach(emp => { %>
+                                        <option value="<%= emp.id %>" data-salary="<%= emp.salary || 0 %>">
+                                            <%= emp.firstName %> <%= emp.lastName %> (<%= emp.employeeId %>)
+                                        </option>
+                                    <% }); %>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Month</label>
+                                <select class="form-select" name="month" required>
+                                    <% const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']; %>
+                                    <% months.forEach(m => { %>
+                                        <option value="<%= m %>" <%= new Date().toLocaleString('default', { month: 'long' }) === m ? 'selected' : '' %>><%= m %></option>
+                                    <% }); %>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Year</label>
+                                <input type="number" class="form-control" name="year" value="<%= new Date().getFullYear() %>" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-transparent py-3">
+                        <h5 class="card-title mb-0"><i class="fas fa-calculator mb-1 me-2 text-success"></i>Salary Components</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-4">
+                            <!-- Earnings -->
+                            <div class="col-md-6">
+                                <h6 class="text-uppercase text-muted border-bottom pb-2 mb-3">Earnings (₹)</h6>
+                                <div class="mb-3">
+                                    <label class="form-label">Basic Salary</label>
+                                    <input type="number" step="0.01" class="form-control" name="basicSalary" id="basicSalary" required oninput="calculateNetPay()">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">HRA</label>
+                                    <input type="number" step="0.01" class="form-control" name="hra" id="hra" value="0" oninput="calculateNetPay()">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Special Allowance</label>
+                                    <input type="number" step="0.01" class="form-control" name="allowances" id="allowances" value="0" oninput="calculateNetPay()">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Bonus</label>
+                                    <input type="number" step="0.01" class="form-control" name="bonus" id="bonus" value="0" oninput="calculateNetPay()">
+                                </div>
+                            </div>
+                            
+                            <!-- Deductions -->
+                            <div class="col-md-6">
+                                <h6 class="text-uppercase text-muted border-bottom pb-2 mb-3">Deductions (₹)</h6>
+                                <div class="mb-3">
+                                    <label class="form-label">Provident Fund (PF)</label>
+                                    <input type="number" step="0.01" class="form-control" name="pfDeduction" id="pfDeduction" value="0" oninput="calculateNetPay()">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Incom Tax (TDS)</label>
+                                    <input type="number" step="0.01" class="form-control" name="taxDeduction" id="taxDeduction" value="0" oninput="calculateNetPay()">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Tax Deduction</label>
+                                    <input type="number" step="0.01" class="form-control" name="otherDeductions" id="otherDeductions" value="0" oninput="calculateNetPay()">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-light p-3">
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <div class="fw-bold">Net Payable Salary</div>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <h4 class="mb-0 text-primary" id="netPayDisplay">₹0.00</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body">
+                         <div class="row g-3">
+                             <div class="col-md-6">
+                                 <label class="form-label">Payment Date</label>
+                                 <input type="text" class="form-control datepicker" name="paymentDate" value="<%= new Date().toISOString().split('T')[0] %>" required>
+                             </div>
+                             <div class="col-md-6">
+                                 <label class="form-label">Payment Method</label>
+                                 <select class="form-select" name="paymentMethod">
+                                     <option value="bank_transfer">Bank Transfer</option>
+                                     <option value="cheque">Cheque</option>
+                                     <option value="cash">Cash</option>
+                                 </select>
+                             </div>
+                         </div>
+                    </div>
+                </div>
+
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-save me-2"></i>Generate Payroll
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateSalaryDetails(select) {
+        const option = select.options[select.selectedIndex];
+        const baseSalary = parseFloat(option.dataset.salary) || 0;
+        
+        document.getElementById('basicSalary').value = baseSalary;
+        
+        // Auto-calculate components (Standard Indian Payroll Structure Approximation)
+        document.getElementById('hra').value = (baseSalary * 0.40).toFixed(2); // 40% of Basic
+        document.getElementById('pfDeduction').value = (baseSalary * 0.12).toFixed(2); // 12% PF
+        
+        calculateNetPay();
+    }
+
+    function calculateNetPay() {
+        const basic = parseFloat(document.getElementById('basicSalary').value) || 0;
+        const hra = parseFloat(document.getElementById('hra').value) || 0;
+        const allowances = parseFloat(document.getElementById('allowances').value) || 0;
+        const bonus = parseFloat(document.getElementById('bonus').value) || 0;
+        
+        const pf = parseFloat(document.getElementById('pfDeduction').value) || 0;
+        const tax = parseFloat(document.getElementById('taxDeduction').value) || 0;
+        const other = parseFloat(document.getElementById('otherDeductions').value) || 0;
+
+        const gross = basic + hra + allowances + bonus;
+        const deductions = pf + tax + other;
+        const net = gross - deductions;
+
+        document.getElementById('netPayDisplay').innerHTML = '₹' + net.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+    }
+</script>

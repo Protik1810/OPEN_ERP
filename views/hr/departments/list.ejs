@@ -1,0 +1,126 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0">Departments</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/hr">HR</a></li>
+                    <li class="breadcrumb-item active">Departments</li>
+                </ol>
+            </nav>
+        </div>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#deptModal">
+            <i class="fas fa-plus me-2"></i>Add Department
+        </button>
+    </div>
+    
+    <!-- Departments Grid -->
+    <div class="row g-4">
+        <% if (typeof departments !== 'undefined' && departments.length > 0) { %>
+            <% departments.forEach(dept => { %>
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0"><%= dept.name %></h5>
+                        <span class="badge bg-<%= dept.isActive ? 'success' : 'secondary' %>">
+                            <%= dept.isActive ? 'Active' : 'Inactive' %>
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <% if (dept.description) { %>
+                            <p class="text-muted small mb-3"><%= dept.description %></p>
+                        <% } %>
+                        
+                        <div class="mb-2">
+                            <i class="fas fa-user-tie text-muted me-2"></i>
+                            <span class="text-muted">Head:</span> <%= dept.headName || 'Not assigned' %>
+                        </div>
+                        
+                        <% if (dept.parent) { %>
+                        <div class="mb-2">
+                            <i class="fas fa-sitemap text-muted me-2"></i>
+                            <span class="text-muted">Parent:</span> <%= dept.parent.name %>
+                        </div>
+                        <% } %>
+                        
+                        <div>
+                            <i class="fas fa-users text-muted me-2"></i>
+                            <span class="text-muted">Employees:</span> <%= dept.employeeCount || 0 %>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-0">
+                        <div class="btn-group btn-group-sm w-100">
+                            <a href="/hr/employees?department=<%= dept.id %>" class="btn btn-outline-primary">
+                                <i class="fas fa-users me-1"></i>Employees
+                            </a>
+                            <button class="btn btn-outline-secondary" onclick="editDepartment('<%= dept.id %>')">
+                                <i class="fas fa-edit me-1"></i>Edit
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <% }); %>
+        <% } else { %>
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-sitemap fa-3x text-muted mb-3"></i>
+                        <p class="text-muted mb-3">No departments found</p>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#deptModal">
+                            <i class="fas fa-plus me-2"></i>Add Your First Department
+                        </button>
+                    </div>
+                </div>
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<!-- Add Department Modal -->
+<div class="modal fade" id="deptModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="/hr/departments" method="POST">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Department</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Department Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Parent Department</label>
+                        <select class="form-select" name="parentId">
+                            <option value="">-- None (Top Level) --</option>
+                            <% if (typeof departments !== 'undefined') { %>
+                                <% departments.forEach(d => { %>
+                                    <option value="<%= d.id %>"><%= d.name %></option>
+                                <% }); %>
+                            <% } %>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" name="description" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Department</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function editDepartment(id) {
+    // TODO: Load department data and show edit modal
+    alert('Edit functionality coming soon');
+}
+</script>

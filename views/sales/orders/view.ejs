@@ -1,0 +1,226 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0"><%= order.orderNumber || 'SO-' + order.id.substring(0, 8).toUpperCase() %></h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/sales">Sales</a></li>
+                    <li class="breadcrumb-item"><a href="/sales/orders">Orders</a></li>
+                    <li class="breadcrumb-item active"><%= order.orderNumber || order.id.substring(0, 8) %></li>
+                </ol>
+            </nav>
+        </div>
+        <div>
+            <% if (order.status === 'draft') { %>
+            <form action="/sales/orders/<%= order.id %>/confirm" method="POST" class="d-inline">
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-check me-2"></i>Confirm Order
+                </button>
+            </form>
+            <% } %>
+            <button onclick="window.print()" class="btn btn-outline-secondary">
+                <i class="fas fa-print me-2"></i>Print
+            </button>
+        </div>
+    </div>
+    
+    <% 
+    const statusColors = {
+        draft: 'secondary',
+        confirmed: 'primary',
+        processing: 'info',
+        shipped: 'warning',
+        delivered: 'success',
+        cancelled: 'danger'
+    };
+    %>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Order Details -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0"><i class="fas fa-file-invoice me-2"></i>Order Details</h5>
+                    <span class="badge bg-<%= statusColors[order.status] || 'secondary' %> fs-6">
+                        <%= order.status ? order.status.replace('_', ' ').toUpperCase() : 'DRAFT' %>
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Customer</label>
+                            <p class="fw-semibold mb-0">
+                                <% if (order.customer) { %>
+                                    <a href="/finance/customers/<%= order.customer.id %>"><%= order.customer.name %></a>
+                                <% } else { %>-<% } %>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Order Number</label>
+                            <p class="mb-0"><%= order.orderNumber || '-' %></p>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted">Order Date</label>
+                            <p class="mb-0"><%= order.orderDate ? new Date(order.orderDate).toLocaleDateString('en-IN') : '-' %></p>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted">Expected Delivery</label>
+                            <p class="mb-0"><%= order.expectedDeliveryDate ? new Date(order.expectedDeliveryDate).toLocaleDateString('en-IN') : '-' %></p>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted">Reference</label>
+                            <p class="mb-0"><%= order.reference || '-' %></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Line Items -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-list me-2"></i>Line Items</h5>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Product</th>
+                                <th class="text-end">Qty</th>
+                                <th class="text-end">Unit Price</th>
+                                <th class="text-end">Discount</th>
+                                <th class="text-end">Tax</th>
+                                <th class="text-end">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (order.lines && order.lines.length > 0) { %>
+                                <% order.lines.forEach((line, index) => { %>
+                                <tr>
+                                    <td><%= index + 1 %></td>
+                                    <td>
+                                        <%= line.product ? line.product.name : (line.description || '-') %>
+                                        <% if (line.product) { %><br><small class="text-muted"><%= line.product.sku %></small><% } %>
+                                    </td>
+                                    <td class="text-end"><%= line.quantity %> <%= line.unit || 'PCS' %></td>
+                                    <td class="text-end">₹<%= parseFloat(line.unitPrice || 0).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></td>
+                                    <td class="text-end"><%= line.discountPercent || 0 %>%</td>
+                                    <td class="text-end"><%= line.taxRate || 0 %>%</td>
+                                    <td class="text-end">₹<%= parseFloat(line.totalAmount || 0).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></td>
+                                </tr>
+                                <% }); %>
+                            <% } else { %>
+                                <tr><td colspan="7" class="text-center py-3 text-muted">No line items</td></tr>
+                            <% } %>
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr>
+                                <td colspan="6" class="text-end"><strong>Subtotal:</strong></td>
+                                <td class="text-end">₹<%= parseFloat(order.subtotal || 0).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></td>
+                            </tr>
+                            <% if (order.discountAmount) { %>
+                            <tr>
+                                <td colspan="6" class="text-end"><strong>Discount:</strong></td>
+                                <td class="text-end text-danger">-₹<%= parseFloat(order.discountAmount || 0).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></td>
+                            </tr>
+                            <% } %>
+                            <tr>
+                                <td colspan="6" class="text-end"><strong>Tax (GST):</strong></td>
+                                <td class="text-end">₹<%= parseFloat(order.taxAmount || 0).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></td>
+                            </tr>
+                            <tr>
+                                <td colspan="6" class="text-end"><strong>Total:</strong></td>
+                                <td class="text-end text-primary fw-bold">₹<%= parseFloat(order.totalAmount || 0).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+            
+            <% if (order.notes) { %>
+            <!-- Notes -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-sticky-note me-2"></i>Notes</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0"><%= order.notes %></p>
+                </div>
+            </div>
+            <% } %>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Summary Card -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0"><i class="fas fa-receipt me-2"></i>Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Line Items:</span>
+                        <span><%= order.lines ? order.lines.length : 0 %></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal:</span>
+                        <span>₹<%= parseFloat(order.subtotal || 0).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Tax:</span>
+                        <span>₹<%= parseFloat(order.taxAmount || 0).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <strong>Total:</strong>
+                        <strong class="text-primary fs-5">₹<%= parseFloat(order.totalAmount || 0).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></strong>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Customer Info -->
+            <% if (order.customer) { %>
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-user me-2"></i>Customer</h5>
+                </div>
+                <div class="card-body">
+                    <h6><%= order.customer.name %></h6>
+                    <p class="text-muted small mb-2"><%= order.customer.email %></p>
+                    <p class="text-muted small mb-0"><%= order.customer.phone || '' %></p>
+                </div>
+            </div>
+            <% } %>
+            
+            <!-- Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-bolt me-2"></i>Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <% if (order.status === 'confirmed') { %>
+                        <a href="/finance/invoices/new?orderId=<%= order.id %>" class="btn btn-success">
+                            <i class="fas fa-file-invoice me-2"></i>Create Invoice
+                        </a>
+                        <% } %>
+                        <button onclick="window.print()" class="btn btn-outline-primary">
+                            <i class="fas fa-print me-2"></i>Print Order
+                        </button>
+                        <a href="/sales/orders" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to List
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    .page-header button, .page-header form, .col-lg-4:last-child, nav, .sidebar { display: none !important; }
+    .col-lg-8 { width: 100% !important; max-width: 100% !important; }
+}
+</style>

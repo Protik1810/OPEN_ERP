@@ -1,0 +1,133 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0"><%= quotation ? 'Edit Quotation' : 'New Quotation' %></h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/sales">Sales</a></li>
+                    <li class="breadcrumb-item"><a href="/sales/quotations">Quotations</a></li>
+                    <li class="breadcrumb-item active"><%= quotation ? 'Edit' : 'New' %></li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    
+    <form action="/sales/quotations<%= quotation ? '/' + quotation.id : '' %>" method="POST" id="quotationForm">
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Customer & Details -->
+                <div class="card mb-4">
+                    <div class="card-header"><h5 class="card-title mb-0">Quotation Details</h5></div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Customer *</label>
+                                <select class="form-select" name="customerId" required>
+                                    <option value="">Select Customer</option>
+                                    <% if (customers) { customers.forEach(c => { %>
+                                    <option value="<%= c.id %>" <%= quotation && quotation.customerId === c.id ? 'selected' : '' %>><%= c.name %></option>
+                                    <% }); } %>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Valid Until *</label>
+                                <input type="date" class="form-control" name="validUntil" value="<%= quotation ? quotation.validUntil : '' %>" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Line Items -->
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">Line Items</h5>
+                        <button type="button" class="btn btn-sm btn-success" id="addLineBtn"><i class="fas fa-plus me-1"></i>Add Line</button>
+                    </div>
+                    <div class="card-body p-0">
+                        <table class="table mb-0" id="linesTable">
+                            <thead class="table-light">
+                                <tr><th style="width:40%">Description</th><th>Qty</th><th>Price</th><th>Tax %</th><th>Total</th><th></th></tr>
+                            </thead>
+                            <tbody id="lineItems"></tbody>
+                            <tfoot class="table-light">
+                                <tr><td colspan="4" class="text-end"><strong>Subtotal:</strong></td><td id="subtotal">₹0</td><td></td></tr>
+                                <tr><td colspan="4" class="text-end"><strong>Tax:</strong></td><td id="taxTotal">₹0</td><td></td></tr>
+                                <tr><td colspan="4" class="text-end"><strong>Total:</strong></td><td id="grandTotal" class="fw-bold fs-5">₹0</td><td></td></tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <!-- Notes & Terms -->
+                <div class="card mb-4">
+                    <div class="card-header"><h5 class="card-title mb-0">Notes & Terms</h5></div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Notes</label>
+                            <textarea class="form-control" name="notes" rows="3"><%= quotation ? quotation.notes : '' %></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Terms & Conditions</label>
+                            <textarea class="form-control" name="terms" rows="4"><%= quotation ? quotation.terms : 'Payment due within 30 days.\nPrices valid for 30 days from quotation date.' %></textarea>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Actions -->
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary btn-lg"><i class="fas fa-save me-2"></i>Save Quotation</button>
+                    <a href="/sales/quotations" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+let lineIndex = 0;
+const products = JSON.parse(`<%- JSON.stringify(products || []).replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$/g, '\\$') %>`);
+
+function addLine(data = {}) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+        <td><input type="text" class="form-control form-control-sm" name="lineItems[${lineIndex}][description]" value="${data.description || ''}" required placeholder="Description"></td>
+        <td><input type="number" class="form-control form-control-sm line-qty" name="lineItems[${lineIndex}][quantity]" value="${data.quantity || 1}" min="1" step="0.01" required></td>
+        <td><input type="number" class="form-control form-control-sm line-price" name="lineItems[${lineIndex}][unitPrice]" value="${data.unitPrice || ''}" min="0" step="0.01" required></td>
+        <td><input type="number" class="form-control form-control-sm line-tax" name="lineItems[${lineIndex}][taxRate]" value="${data.taxRate || 18}" min="0" max="100"></td>
+        <td class="line-total">₹0</td>
+        <td><button type="button" class="btn btn-sm btn-outline-danger remove-line"><i class="fas fa-times"></i></button></td>
+    `;
+    document.getElementById('lineItems').appendChild(tr);
+    lineIndex++;
+    calculateTotals();
+}
+
+function calculateTotals() {
+    let subtotal = 0, taxTotal = 0;
+    document.querySelectorAll('#lineItems tr').forEach(row => {
+        const qty = parseFloat(row.querySelector('.line-qty').value) || 0;
+        const price = parseFloat(row.querySelector('.line-price').value) || 0;
+        const tax = parseFloat(row.querySelector('.line-tax').value) || 0;
+        const lineTotal = qty * price;
+        const lineTax = lineTotal * (tax / 100);
+        row.querySelector('.line-total').textContent = '₹' + lineTotal.toLocaleString('en-IN');
+        subtotal += lineTotal;
+        taxTotal += lineTax;
+    });
+    document.getElementById('subtotal').textContent = '₹' + subtotal.toLocaleString('en-IN');
+    document.getElementById('taxTotal').textContent = '₹' + taxTotal.toLocaleString('en-IN');
+    document.getElementById('grandTotal').textContent = '₹' + (subtotal + taxTotal).toLocaleString('en-IN');
+}
+
+document.getElementById('addLineBtn').addEventListener('click', () => addLine());
+document.getElementById('lineItems').addEventListener('click', e => {
+    if (e.target.closest('.remove-line')) { e.target.closest('tr').remove(); calculateTotals(); }
+});
+document.getElementById('lineItems').addEventListener('input', calculateTotals);
+
+// Add initial line
+addLine();
+</script>

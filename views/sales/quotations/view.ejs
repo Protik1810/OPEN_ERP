@@ -1,0 +1,109 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0">Quotation <%= quotation.quotationNumber %></h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/sales">Sales</a></li>
+                    <li class="breadcrumb-item"><a href="/sales/quotations">Quotations</a></li>
+                    <li class="breadcrumb-item active"><%= quotation.quotationNumber %></li>
+                </ol>
+            </nav>
+        </div>
+        <div class="btn-group">
+            <% if (quotation.status === 'draft') { %>
+            <form action="/sales/quotations/<%= quotation.id %>/send" method="POST" class="d-inline">
+                <button type="submit" class="btn btn-info"><i class="fas fa-paper-plane me-2"></i>Mark as Sent</button>
+            </form>
+            <% } %>
+            <% if (['draft', 'sent'].includes(quotation.status)) { %>
+            <form action="/sales/quotations/<%= quotation.id %>/convert" method="POST" class="d-inline">
+                <button type="submit" class="btn btn-success"><i class="fas fa-exchange-alt me-2"></i>Convert to Order</button>
+            </form>
+            <% } %>
+            <button class="btn btn-outline-secondary" onclick="window.print()"><i class="fas fa-print me-2"></i>Print</button>
+        </div>
+    </div>
+    
+    <!-- Status Badge -->
+    <div class="mb-4">
+        <% const colors = { draft: 'secondary', sent: 'info', accepted: 'success', rejected: 'danger', expired: 'warning', converted: 'primary' }; %>
+        <span class="badge bg-<%= colors[quotation.status] || 'secondary' %> fs-6"><%= quotation.status.toUpperCase() %></span>
+        <% if (quotation.status === 'converted' && quotation.convertedToOrderId) { %>
+        <a href="/sales/orders/<%= quotation.convertedToOrderId %>" class="ms-2">View Order →</a>
+        <% } %>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Quotation Details Card -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between">
+                    <h5 class="mb-0">Quotation Details</h5>
+                    <span>Date: <%= new Date(quotation.quotationDate).toLocaleDateString('en-IN') %></span>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Customer</h6>
+                            <% if (quotation.customer) { %>
+                            <p class="mb-0"><strong><%= quotation.customer.name %></strong></p>
+                            <p class="text-muted small mb-0"><%= quotation.customer.address || '' %></p>
+                            <p class="text-muted small mb-0"><%= quotation.customer.email || '' %></p>
+                            <% } %>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <p class="mb-1"><strong>Valid Until:</strong> <%= new Date(quotation.validUntil).toLocaleDateString('en-IN') %></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Line Items -->
+            <div class="card mb-4">
+                <div class="card-header"><h5 class="card-title mb-0">Line Items</h5></div>
+                <div class="card-body p-0">
+                    <table class="table mb-0">
+                        <thead class="table-light">
+                            <tr><th>Description</th><th class="text-end">Qty</th><th class="text-end">Price</th><th class="text-end">Tax</th><th class="text-end">Total</th></tr>
+                        </thead>
+                        <tbody>
+                            <% if (quotation.lines && quotation.lines.length > 0) { %>
+                                <% quotation.lines.forEach(line => { %>
+                                <tr>
+                                    <td><%= line.description %></td>
+                                    <td class="text-end"><%= line.quantity %></td>
+                                    <td class="text-end">₹<%= (line.unitPrice || 0).toLocaleString('en-IN') %></td>
+                                    <td class="text-end"><%= line.taxRate %>%</td>
+                                    <td class="text-end">₹<%= (line.lineTotal || 0).toLocaleString('en-IN') %></td>
+                                </tr>
+                                <% }); %>
+                            <% } %>
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr><td colspan="4" class="text-end"><strong>Subtotal:</strong></td><td class="text-end">₹<%= (quotation.subtotal || 0).toLocaleString('en-IN') %></td></tr>
+                            <tr><td colspan="4" class="text-end"><strong>Tax:</strong></td><td class="text-end">₹<%= (quotation.taxAmount || 0).toLocaleString('en-IN') %></td></tr>
+                            <tr><td colspan="4" class="text-end"><strong class="fs-5">Total:</strong></td><td class="text-end fs-5 fw-bold">₹<%= (quotation.totalAmount || 0).toLocaleString('en-IN') %></td></tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <% if (quotation.notes) { %>
+            <div class="card mb-3">
+                <div class="card-header"><h6 class="mb-0">Notes</h6></div>
+                <div class="card-body"><%= quotation.notes %></div>
+            </div>
+            <% } %>
+            <% if (quotation.terms) { %>
+            <div class="card">
+                <div class="card-header"><h6 class="mb-0">Terms & Conditions</h6></div>
+                <div class="card-body text-muted small"><%= quotation.terms %></div>
+            </div>
+            <% } %>
+        </div>
+    </div>
+</div>

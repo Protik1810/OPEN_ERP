@@ -1,0 +1,80 @@
+/* WTL ERP - Auth Pages Stylesheet */
+
+.auth-body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.auth-wrapper {
+    width: 100%;
+    max-width: 420px;
+}
+
+.auth-logo img {
+    max-height: 80px;
+}
+
+.auth-card .card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+}
+
+.auth-card .card-body {
+    padding: 40px;
+}
+
+.auth-card .card-title {
+    font-weight: 600;
+    color: #333;
+}
+
+.auth-card .form-control {
+    border-radius: 8px;
+    padding: 12px 15px;
+    border: 1px solid #ddd;
+}
+
+.auth-card .form-control:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+.auth-card .input-group-text {
+    background: #f8f9fa;
+    border: 1px solid #ddd;
+    border-radius: 8px 0 0 8px;
+}
+
+.auth-card .btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    border-radius: 8px;
+    padding: 12px;
+    font-weight: 600;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.auth-card .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+}
+
+.auth-card a {
+    color: #667eea;
+}
+
+.auth-card a:hover {
+    color: #764ba2;
+}
+
+/* Alert styling for auth pages */
+.auth-wrapper .alert {
+    border-radius: 10px;
+    border: none;
+    margin-bottom: 20px;
+}

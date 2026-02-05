@@ -1,0 +1,198 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0"><%= employee.firstName %> <%= employee.lastName %></h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/hr">HR</a></li>
+                    <li class="breadcrumb-item"><a href="/hr/employees">Employees</a></li>
+                    <li class="breadcrumb-item active"><%= employee.firstName %></li>
+                </ol>
+            </nav>
+        </div>
+        <a href="/hr/employees/<%= employee.id %>/edit" class="btn btn-primary">
+            <i class="fas fa-edit me-2"></i>Edit
+        </a>
+    </div>
+    
+    <% 
+    const statusColors = {
+        active: 'success',
+        inactive: 'secondary',
+        probation: 'warning',
+        terminated: 'danger',
+        on_leave: 'info'
+    };
+    %>
+    
+    <div class="row">
+        <div class="col-lg-4">
+            <!-- Profile Card -->
+            <div class="card mb-4">
+                <div class="card-body text-center py-4">
+                    <div class="avatar-circle-lg bg-primary text-white mx-auto mb-3">
+                        <%= employee.firstName ? employee.firstName.charAt(0) : '' %><%= employee.lastName ? employee.lastName.charAt(0) : '' %>
+                    </div>
+                    <h4 class="mb-1"><%= employee.firstName %> <%= employee.lastName %></h4>
+                    <p class="text-muted mb-2"><%= employee.designation || 'Employee' %></p>
+                    <span class="badge bg-<%= statusColors[employee.status] || 'secondary' %> px-3 py-2">
+                        <%= employee.status ? employee.status.charAt(0).toUpperCase() + employee.status.slice(1) : 'Active' %>
+                    </span>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <div class="row text-center">
+                        <div class="col">
+                            <h6 class="mb-0"><%= employee.employeeId || '-' %></h6>
+                            <small class="text-muted">Emp ID</small>
+                        </div>
+                        <div class="col border-start">
+                            <h6 class="mb-0"><%= employee.department ? employee.department.name : '-' %></h6>
+                            <small class="text-muted">Department</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Contact Info -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-address-card me-2"></i>Contact</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2"><i class="fas fa-envelope text-muted me-2"></i><a href="mailto:<%= employee.email %>"><%= employee.email %></a></p>
+                    <p class="mb-2"><i class="fas fa-phone text-muted me-2"></i><%= employee.phone || '-' %></p>
+                    <p class="mb-0"><i class="fas fa-mobile text-muted me-2"></i><%= employee.mobile || '-' %></p>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-bolt me-2"></i>Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="/hr/employees/<%= employee.id %>/edit" class="btn btn-outline-primary">
+                            <i class="fas fa-edit me-2"></i>Edit Profile
+                        </a>
+                        <a href="/hr/employees" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to List
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-8">
+            <!-- Personal Information -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-user me-2"></i>Personal Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Full Name</label>
+                            <p class="fw-semibold mb-0"><%= employee.firstName %> <%= employee.middleName || '' %> <%= employee.lastName %></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Date of Birth</label>
+                            <p class="mb-0"><%= employee.dateOfBirth ? new Date(employee.dateOfBirth).toLocaleDateString('en-IN') : '-' %></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Gender</label>
+                            <p class="mb-0"><%= employee.gender ? employee.gender.charAt(0).toUpperCase() + employee.gender.slice(1) : '-' %></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Marital Status</label>
+                            <p class="mb-0"><%= employee.maritalStatus || '-' %></p>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label text-muted">Address</label>
+                            <p class="mb-0">
+                                <%= employee.address || '' %><br>
+                                <%= employee.city ? employee.city + ', ' : '' %><%= employee.state || '' %> - <%= employee.postalCode || '' %>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Employment Details -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-briefcase me-2"></i>Employment Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Department</label>
+                            <p class="mb-0"><%= employee.department ? employee.department.name : '-' %></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Designation</label>
+                            <p class="mb-0"><%= employee.designation || '-' %></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Reporting Manager</label>
+                            <p class="mb-0"><%= employee.manager ? employee.manager.firstName + ' ' + employee.manager.lastName : '-' %></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Employment Type</label>
+                            <p class="mb-0"><%= employee.employmentType || 'Full-time' %></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Join Date</label>
+                            <p class="mb-0"><%= employee.joinDate ? new Date(employee.joinDate).toLocaleDateString('en-IN') : '-' %></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Confirmation Date</label>
+                            <p class="mb-0"><%= employee.confirmationDate ? new Date(employee.confirmationDate).toLocaleDateString('en-IN') : '-' %></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Government IDs -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-id-card me-2"></i>Identification</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">PAN</label>
+                            <p class="mb-0"><%= employee.panNumber || '-' %></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Aadhaar</label>
+                            <p class="mb-0"><%= employee.aadhaarNumber ? '****' + employee.aadhaarNumber.slice(-4) : '-' %></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">UAN</label>
+                            <p class="mb-0"><%= employee.uanNumber || '-' %></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">ESIC</label>
+                            <p class="mb-0"><%= employee.esicNumber || '-' %></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.avatar-circle-lg {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: 600;
+}
+</style>

@@ -1,0 +1,209 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0"><%= lead.firstName %> <%= lead.lastName %></h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/sales">Sales</a></li>
+                    <li class="breadcrumb-item"><a href="/sales/leads">Leads</a></li>
+                    <li class="breadcrumb-item active"><%= lead.firstName %></li>
+                </ol>
+            </nav>
+        </div>
+        <div>
+            <% if (lead.status !== 'won' && lead.status !== 'lost') { %>
+            <form action="/sales/leads/<%= lead.id %>/convert" method="POST" class="d-inline">
+                <button type="submit" class="btn btn-success" onclick="return confirm('Convert this lead to a customer?')">
+                    <i class="fas fa-user-check me-2"></i>Convert to Customer
+                </button>
+            </form>
+            <% } %>
+            <a href="/sales/leads/<%= lead.id %>/edit" class="btn btn-primary">
+                <i class="fas fa-edit me-2"></i>Edit
+            </a>
+        </div>
+    </div>
+    
+    <% 
+    const statusColors = {
+        new: 'primary',
+        contacted: 'info',
+        qualified: 'success',
+        unqualified: 'secondary',
+        nurturing: 'warning',
+        won: 'success',
+        lost: 'danger'
+    };
+    %>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Contact Information -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-user me-2"></i>Contact Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Full Name</label>
+                            <p class="fw-semibold mb-0"><%= lead.firstName %> <%= lead.lastName %></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Job Title</label>
+                            <p class="mb-0"><%= lead.jobTitle || '-' %></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Email</label>
+                            <p class="mb-0"><a href="mailto:<%= lead.email %>"><%= lead.email %></a></p>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label text-muted">Phone</label>
+                            <p class="mb-0"><%= lead.phone || '-' %></p>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label text-muted">Mobile</label>
+                            <p class="mb-0"><%= lead.mobile || '-' %></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Company Information -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-building me-2"></i>Company Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Company</label>
+                            <p class="fw-semibold mb-0"><%= lead.company || '-' %></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Industry</label>
+                            <p class="mb-0"><%= lead.industry || '-' %></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Website</label>
+                            <p class="mb-0">
+                                <% if (lead.website) { %>
+                                    <a href="<%= lead.website %>" target="_blank"><%= lead.website %></a>
+                                <% } else { %>-<% } %>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Employees</label>
+                            <p class="mb-0"><%= lead.employees || '-' %></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Address -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-map-marker-alt me-2"></i>Address</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">
+                        <%= lead.address || '' %><br>
+                        <%= lead.city ? lead.city + ', ' : '' %><%= lead.state || '' %> - <%= lead.postalCode || '' %><br>
+                        <%= lead.country || 'India' %>
+                    </p>
+                </div>
+            </div>
+            
+            <% if (lead.description) { %>
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-sticky-note me-2"></i>Notes</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0"><%= lead.description %></p>
+                </div>
+            </div>
+            <% } %>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Status Card -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-info-circle me-2"></i>Lead Status</h5>
+                </div>
+                <div class="card-body text-center">
+                    <span class="badge bg-<%= statusColors[lead.status] || 'secondary' %> px-4 py-2 fs-5 mb-3">
+                        <%= lead.status ? lead.status.charAt(0).toUpperCase() + lead.status.slice(1) : 'New' %>
+                    </span>
+                    
+                    <% if (lead.rating) { %>
+                    <p class="mb-2">
+                        <% if (lead.rating === 'hot') { %>🔥 Hot Lead<% } %>
+                        <% if (lead.rating === 'warm') { %>🌤️ Warm Lead<% } %>
+                        <% if (lead.rating === 'cold') { %>❄️ Cold Lead<% } %>
+                    </p>
+                    <% } %>
+                </div>
+            </div>
+            
+            <!-- Lead Details -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-chart-line me-2"></i>Lead Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label text-muted">Source</label>
+                        <p class="mb-0"><%= lead.source || '-' %></p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted">Estimated Value</label>
+                        <p class="mb-0 text-primary fw-bold">₹<%= parseFloat(lead.estimatedValue || 0).toLocaleString('en-IN') %></p>
+                    </div>
+                    <div>
+                        <label class="form-label text-muted">Created</label>
+                        <p class="mb-0"><%= lead.createdAt ? new Date(lead.createdAt).toLocaleDateString('en-IN') : '-' %></p>
+                    </div>
+                </div>
+            </div>
+            
+            <% if (lead.convertedCustomer) { %>
+            <!-- Converted Customer -->
+            <div class="card mb-4 border-success">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0"><i class="fas fa-user-check me-2"></i>Converted Customer</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2"><strong><%= lead.convertedCustomer.name %></strong></p>
+                    <a href="/finance/customers/<%= lead.convertedCustomer.id %>" class="btn btn-outline-success w-100">
+                        View Customer
+                    </a>
+                </div>
+            </div>
+            <% } %>
+            
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="/sales/leads/<%= lead.id %>/edit" class="btn btn-outline-primary">
+                            <i class="fas fa-edit me-2"></i>Edit Lead
+                        </a>
+                        <a href="mailto:<%= lead.email %>" class="btn btn-outline-secondary">
+                            <i class="fas fa-envelope me-2"></i>Send Email
+                        </a>
+                        <a href="/sales/leads" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Leads
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

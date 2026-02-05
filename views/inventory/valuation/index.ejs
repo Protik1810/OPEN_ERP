@@ -1,0 +1,82 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0">Stock Valuation</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/inventory">Inventory</a></li>
+                    <li class="breadcrumb-item active">Valuation</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-lg-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body"><h6>Total Products</h6><h3 class="mb-0"><%= products ? products.length : 0 %></h3></div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card bg-info text-white">
+                <div class="card-body"><h6>Total Items in Stock</h6><h3 class="mb-0"><%= (totalItems || 0).toLocaleString('en-IN') %></h3></div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card bg-success text-white">
+                <div class="card-body"><h6>Total Stock Value</h6><h3 class="mb-0">₹<%= (totalValue || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 }) %></h3></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Valuation Table -->
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>SKU</th>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th class="text-end">Stock Qty</th>
+                            <th class="text-end">Cost Price</th>
+                            <th class="text-end">Stock Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (products && products.length > 0) { %>
+                            <% products.forEach(product => { 
+                                const qty = (product.inventoryItems || []).reduce((sum, i) => sum + (i.quantity || 0), 0);
+                                const value = qty * (product.costPrice || 0);
+                            %>
+                            <tr>
+                                <td><code><%= product.sku %></code></td>
+                                <td><a href="/inventory/products/<%= product.id %>"><%= product.name %></a></td>
+                                <td><%= product.category ? product.category.name : '-' %></td>
+                                <td class="text-end"><%= qty.toLocaleString('en-IN') %></td>
+                                <td class="text-end">₹<%= (product.costPrice || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 }) %></td>
+                                <td class="text-end fw-bold">₹<%= value.toLocaleString('en-IN', { minimumFractionDigits: 2 }) %></td>
+                            </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr><td colspan="6" class="text-center py-5"><i class="fas fa-boxes fa-3x text-muted mb-3"></i><p class="text-muted mb-0">No products found</p></td></tr>
+                        <% } %>
+                    </tbody>
+                    <% if (products && products.length > 0) { %>
+                    <tfoot class="table-success">
+                        <tr>
+                            <td colspan="3"><strong>TOTAL</strong></td>
+                            <td class="text-end"><strong><%= (totalItems || 0).toLocaleString('en-IN') %></strong></td>
+                            <td></td>
+                            <td class="text-end"><strong>₹<%= (totalValue || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 }) %></strong></td>
+                        </tr>
+                    </tfoot>
+                    <% } %>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

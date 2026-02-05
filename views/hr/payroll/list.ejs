@@ -1,0 +1,94 @@
+<div class="container-fluid py-4">
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0">Payroll</h1>
+            <p class="text-muted mb-0">Manage employee salaries and payslips</p>
+        </div>
+        <a href="/hr/payroll/new" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Process Payroll
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4">Employee</th>
+                            <th>Month/Year</th>
+                            <th>Gross Pay</th>
+                            <th>Deductions</th>
+                            <th>Net Pay</th>
+                            <th>Payment Date</th>
+                            <th>Status</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (payrolls && payrolls.length > 0) { %>
+                            <% payrolls.forEach(payroll => { %>
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-circle bg-primary bg-opacity-10 text-primary me-2">
+                                                <%= payroll.employee.firstName.charAt(0) %>
+                                            </div>
+                                            <div>
+                                                <div class="fw-bold"><%= payroll.employee.firstName %> <%= payroll.employee.lastName %></div>
+                                                <div class="small text-muted"><%= payroll.employee.employeeId %></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><%= payroll.month %> <%= payroll.year %></td>
+                                    <td>₹<%= parseFloat(payroll.grossPay).toLocaleString('en-IN') %></td>
+                                    <td class="text-danger">₹<%= parseFloat(payroll.totalDeductions).toLocaleString('en-IN') %></td>
+                                    <td class="fw-bold text-success">₹<%= parseFloat(payroll.netPay).toLocaleString('en-IN') %></td>
+                                    <td><%= new Date(payroll.paymentDate).toLocaleDateString() %></td>
+                                    <td>
+                                        <span class="badge bg-<%= payroll.status === 'paid' ? 'success' : 'warning' %> bg-opacity-10 text-<%= payroll.status === 'paid' ? 'success' : 'warning' %>">
+                                            <%= payroll.status %>
+                                        </span>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <div class="btn-group">
+                                            <a href="/hr/payroll/<%= payroll.id %>" class="btn btn-sm btn-outline-secondary" data-bs-toggle="tooltip" title="View Payslip">
+                                                <i class="fas fa-file-invoice-dollar"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="8" class="text-center py-5 text-muted">
+                                    <i class="fas fa-money-check-alt fa-3x mb-3 text-secondary opacity-25"></i>
+                                    <p class="mb-0">No payroll records found.</p>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <% if (totalPages > 1) { %>
+            <div class="card-footer bg-transparent border-top-0 py-3">
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center mb-0">
+                        <li class="page-item <%= currentPage === 1 ? 'disabled' : '' %>">
+                            <a class="page-link" href="?page=<%= currentPage - 1 %>">Previous</a>
+                        </li>
+                        <% for(let i = 1; i <= totalPages; i++) { %>
+                            <li class="page-item <%= currentPage === i ? 'active' : '' %>">
+                                <a class="page-link" href="?page=<%= i %>"><%= i %></a>
+                            </li>
+                        <% } %>
+                        <li class="page-item <%= currentPage === totalPages ? 'disabled' : '' %>">
+                            <a class="page-link" href="?page=<%= currentPage + 1 %>">Next</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        <% } %>
+    </div>
+</div>

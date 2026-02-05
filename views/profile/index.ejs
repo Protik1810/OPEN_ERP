@@ -1,0 +1,175 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0">My Profile</h1>
+            <p class="text-muted mb-0">Manage your account settings</p>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-4">
+            <!-- Profile Card -->
+            <div class="card mb-4">
+                <div class="card-body text-center py-4">
+                    <div class="avatar-circle-xl bg-primary text-white mx-auto mb-3">
+                        <%= user.firstName ? user.firstName.charAt(0) : '' %><%= user.lastName ? user.lastName.charAt(0) : 'U' %>
+                    </div>
+                    <h4 class="mb-1"><%= user.firstName %> <%= user.lastName %></h4>
+                    <p class="text-muted mb-2"><%= user.email %></p>
+                    <% if (user.role) { %>
+                    <span class="badge bg-primary px-3 py-2"><%= user.role.name %></span>
+                    <% } %>
+                </div>
+            </div>
+            
+            <!-- Quick Stats -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-chart-bar me-2"></i>Activity</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label text-muted">Last Login</label>
+                        <p class="mb-0"><%= user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleString('en-IN') : 'Never' %></p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted">Account Created</label>
+                        <p class="mb-0"><%= user.createdAt ? new Date(user.createdAt).toLocaleDateString('en-IN') : '-' %></p>
+                    </div>
+                    <div>
+                        <label class="form-label text-muted">Status</label>
+                        <p class="mb-0">
+                            <span class="badge bg-<%= user.isActive ? 'success' : 'danger' %>">
+                                <%= user.isActive ? 'Active' : 'Inactive' %>
+                            </span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-8">
+            <!-- Profile Information -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-user me-2"></i>Profile Information</h5>
+                </div>
+                <div class="card-body">
+                    <form action="/profile" method="POST">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">First Name</label>
+                                <input type="text" class="form-control" name="firstName" value="<%= user.firstName || '' %>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Last Name</label>
+                                <input type="text" class="form-control" name="lastName" value="<%= user.lastName || '' %>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" value="<%= user.email %>" disabled>
+                                <small class="text-muted">Contact admin to change email</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Phone</label>
+                                <input type="tel" class="form-control" name="phone" value="<%= user.phone || '' %>">
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Update Profile
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Change Password -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-lock me-2"></i>Change Password</h5>
+                </div>
+                <div class="card-body">
+                    <form action="/profile/password" method="POST">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Current Password</label>
+                                <input type="password" class="form-control" name="currentPassword" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">New Password</label>
+                                <input type="password" class="form-control" name="newPassword" required minlength="8">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Confirm Password</label>
+                                <input type="password" class="form-control" name="confirmPassword" required minlength="8">
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-key me-2"></i>Change Password
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Preferences -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-cog me-2"></i>Preferences</h5>
+                </div>
+                <div class="card-body">
+                    <form action="/profile/preferences" method="POST">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Language</label>
+                                <select class="form-select" name="language">
+                                    <option value="en" selected>English</option>
+                                    <option value="hi">Hindi</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Timezone</label>
+                                <select class="form-select" name="timezone">
+                                    <option value="Asia/Kolkata" selected>India (IST)</option>
+                                    <option value="UTC">UTC</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="emailNotifications" id="emailNotif" checked>
+                                    <label class="form-check-label" for="emailNotif">
+                                        Receive email notifications
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-secondary">
+                                <i class="fas fa-save me-2"></i>Save Preferences
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.avatar-circle-xl {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    font-weight: 600;
+}
+</style>

@@ -1,0 +1,184 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0"><%= project.name %></h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/projects">Projects</a></li>
+                    <li class="breadcrumb-item"><a href="/projects/list">All</a></li>
+                    <li class="breadcrumb-item active"><%= project.name %></li>
+                </ol>
+            </nav>
+        </div>
+        <div>
+            <a href="/projects/<%= project.id %>/edit" class="btn btn-primary">
+                <i class="fas fa-edit me-2"></i>Edit
+            </a>
+        </div>
+    </div>
+    
+    <% 
+    const statusColors = {
+        planning: 'info',
+        in_progress: 'warning',
+        on_hold: 'secondary',
+        completed: 'success',
+        cancelled: 'danger'
+    };
+    %>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Project Overview -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0"><i class="fas fa-project-diagram me-2"></i>Project Overview</h5>
+                    <span class="badge bg-<%= statusColors[project.status] || 'secondary' %> fs-6">
+                        <%= project.status ? project.status.replace('_', ' ').toUpperCase() : 'PLANNING' %>
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Project Code</label>
+                            <p class="mb-0"><%= project.code || '-' %></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Customer</label>
+                            <p class="mb-0"><%= project.customer ? project.customer.name : '-' %></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Start Date</label>
+                            <p class="mb-0"><%= project.startDate ? new Date(project.startDate).toLocaleDateString('en-IN') : '-' %></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">End Date</label>
+                            <p class="mb-0"><%= project.endDate ? new Date(project.endDate).toLocaleDateString('en-IN') : '-' %></p>
+                        </div>
+                        <% if (project.description) { %>
+                        <div class="col-12">
+                            <label class="form-label text-muted">Description</label>
+                            <p class="mb-0"><%= project.description %></p>
+                        </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Progress -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-chart-line me-2"></i>Progress</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Overall Progress</span>
+                        <span><%= project.progress || 0 %>%</span>
+                    </div>
+                    <div class="progress" style="height: 20px;">
+                        <div class="progress-bar bg-success" style="width: <%= project.progress || 0 %>%"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tasks -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0"><i class="fas fa-tasks me-2"></i>Tasks</h5>
+                    <a href="/projects/<%= project.id %>/tasks" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-plus me-1"></i>Manage Tasks
+                    </a>
+                </div>
+                <div class="card-body p-0">
+                    <% if (project.tasks && project.tasks.length > 0) { %>
+                    <table class="table mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Task</th>
+                                <th>Assignee</th>
+                                <th>Status</th>
+                                <th>Due Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% 
+                            const taskStatusColors = {
+                                todo: 'secondary',
+                                in_progress: 'warning',
+                                done: 'success',
+                                blocked: 'danger'
+                            };
+                            project.tasks.slice(0, 5).forEach(task => { 
+                            %>
+                            <tr>
+                                <td><%= task.name %></td>
+                                <td><%= task.assignee ? task.assignee.firstName + ' ' + task.assignee.lastName : '-' %></td>
+                                <td>
+                                    <span class="badge bg-<%= taskStatusColors[task.status] || 'secondary' %>">
+                                        <%= task.status ? task.status.replace('_', ' ').toUpperCase() : 'TODO' %>
+                                    </span>
+                                </td>
+                                <td><%= task.dueDate ? new Date(task.dueDate).toLocaleDateString('en-IN') : '-' %></td>
+                            </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                    <% } else { %>
+                    <div class="text-center py-4 text-muted">
+                        <i class="fas fa-tasks fa-2x mb-2"></i>
+                        <p>No tasks yet</p>
+                        <a href="/projects/<%= project.id %>/tasks" class="btn btn-sm btn-primary">Add Tasks</a>
+                    </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Budget Card -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-rupee-sign me-2"></i>Budget</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label text-muted">Total Budget</label>
+                        <h4 class="text-primary mb-0">₹<%= parseFloat(project.budget || 0).toLocaleString('en-IN') %></h4>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted">Billing Type</label>
+                        <p class="mb-0"><%= project.billingType ? project.billingType.charAt(0).toUpperCase() + project.billingType.slice(1) : 'Fixed' %></p>
+                    </div>
+                    <% if (project.hourlyRate) { %>
+                    <div>
+                        <label class="form-label text-muted">Hourly Rate</label>
+                        <p class="mb-0">₹<%= parseFloat(project.hourlyRate).toLocaleString('en-IN') %>/hr</p>
+                    </div>
+                    <% } %>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-bolt me-2"></i>Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="/projects/<%= project.id %>/tasks" class="btn btn-outline-primary">
+                            <i class="fas fa-tasks me-2"></i>Manage Tasks
+                        </a>
+                        <a href="/projects/<%= project.id %>/edit" class="btn btn-outline-secondary">
+                            <i class="fas fa-edit me-2"></i>Edit Project
+                        </a>
+                        <a href="/projects/list" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to List
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

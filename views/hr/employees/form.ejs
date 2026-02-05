@@ -1,0 +1,217 @@
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="h3 mb-0"><%= employee ? 'Edit Employee' : 'New Employee' %></h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/hr">HR</a></li>
+                    <li class="breadcrumb-item"><a href="/hr/employees">Employees</a></li>
+                    <li class="breadcrumb-item active"><%= employee ? 'Edit' : 'New' %></li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    
+    <form action="/hr/employees<%= employee ? '/' + employee.id : '' %>" method="POST">
+        <% if (employee) { %><input type="hidden" name="_method" value="PUT"><% } %>
+        
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Personal Information -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-user me-2"></i>Personal Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label">First Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="firstName" value="<%= employee ? employee.firstName : '' %>" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Middle Name</label>
+                                <input type="text" class="form-control" name="middleName" value="<%= employee ? employee.middleName : '' %>">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Last Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="lastName" value="<%= employee ? employee.lastName : '' %>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Email <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control" name="email" value="<%= employee ? employee.email : '' %>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Phone</label>
+                                <input type="tel" class="form-control" name="phone" value="<%= employee ? employee.phone : '' %>">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Date of Birth</label>
+                                <input type="date" class="form-control" name="dateOfBirth" value="<%= employee && employee.dateOfBirth ? new Date(employee.dateOfBirth).toISOString().split('T')[0] : '' %>">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Gender</label>
+                                <select class="form-select" name="gender">
+                                    <option value="">-- Select --</option>
+                                    <option value="male" <%= employee && employee.gender === 'male' ? 'selected' : '' %>>Male</option>
+                                    <option value="female" <%= employee && employee.gender === 'female' ? 'selected' : '' %>>Female</option>
+                                    <option value="other" <%= employee && employee.gender === 'other' ? 'selected' : '' %>>Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Marital Status</label>
+                                <select class="form-select" name="maritalStatus">
+                                    <option value="">-- Select --</option>
+                                    <option value="single" <%= employee && employee.maritalStatus === 'single' ? 'selected' : '' %>>Single</option>
+                                    <option value="married" <%= employee && employee.maritalStatus === 'married' ? 'selected' : '' %>>Married</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Employment Details -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-briefcase me-2"></i>Employment Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Employee ID</label>
+                                <input type="text" class="form-control" name="employeeId" value="<%= employee ? employee.employeeId : '' %>" placeholder="EMP-001">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Department <span class="text-danger">*</span></label>
+                                <select class="form-select" name="departmentId" required>
+                                    <option value="">-- Select Department --</option>
+                                    <% if (typeof departments !== 'undefined') { %>
+                                        <% departments.forEach(dept => { %>
+                                            <option value="<%= dept.id %>" <%= employee && employee.departmentId === dept.id ? 'selected' : '' %>><%= dept.name %></option>
+                                        <% }); %>
+                                    <% } %>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Designation</label>
+                                <input type="text" class="form-control" name="designation" value="<%= employee ? employee.designation : '' %>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Reporting Manager</label>
+                                <select class="form-select" name="managerId">
+                                    <option value="">-- Select --</option>
+                                    <% if (typeof employees !== 'undefined') { %>
+                                        <% employees.forEach(emp => { %>
+                                            <option value="<%= emp.id %>" <%= employee && employee.managerId === emp.id ? 'selected' : '' %>><%= emp.firstName %> <%= emp.lastName %></option>
+                                        <% }); %>
+                                    <% } %>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Employment Type</label>
+                                <select class="form-select" name="employmentType">
+                                    <option value="full_time" <%= employee && employee.employmentType === 'full_time' ? 'selected' : '' %>>Full Time</option>
+                                    <option value="part_time" <%= employee && employee.employmentType === 'part_time' ? 'selected' : '' %>>Part Time</option>
+                                    <option value="contract" <%= employee && employee.employmentType === 'contract' ? 'selected' : '' %>>Contract</option>
+                                    <option value="intern" <%= employee && employee.employmentType === 'intern' ? 'selected' : '' %>>Intern</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Join Date</label>
+                                <input type="date" class="form-control" name="joinDate" value="<%= employee && employee.joinDate ? new Date(employee.joinDate).toISOString().split('T')[0] : '' %>">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Confirmation Date</label>
+                                <input type="date" class="form-control" name="confirmationDate" value="<%= employee && employee.confirmationDate ? new Date(employee.confirmationDate).toISOString().split('T')[0] : '' %>">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Address -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-map-marker-alt me-2"></i>Address</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Address</label>
+                                <textarea class="form-control" name="address" rows="2"><%= employee ? employee.address : '' %></textarea>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">City</label>
+                                <input type="text" class="form-control" name="city" value="<%= employee ? employee.city : '' %>">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">State</label>
+                                <input type="text" class="form-control" name="state" value="<%= employee ? employee.state : '' %>">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Postal Code</label>
+                                <input type="text" class="form-control" name="postalCode" value="<%= employee ? employee.postalCode : '' %>">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Government IDs -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-id-card me-2"></i>Identification</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">PAN Number</label>
+                                <input type="text" class="form-control" name="panNumber" value="<%= employee ? employee.panNumber : '' %>" maxlength="10">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Aadhaar Number</label>
+                                <input type="text" class="form-control" name="aadhaarNumber" value="<%= employee ? employee.aadhaarNumber : '' %>" maxlength="12">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">UAN (PF)</label>
+                                <input type="text" class="form-control" name="uanNumber" value="<%= employee ? employee.uanNumber : '' %>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">ESIC Number</label>
+                                <input type="text" class="form-control" name="esicNumber" value="<%= employee ? employee.esicNumber : '' %>">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Status -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-flag me-2"></i>Status</h5>
+                    </div>
+                    <div class="card-body">
+                        <select class="form-select" name="status">
+                            <option value="active" <%= employee && employee.status === 'active' ? 'selected' : '' %>>Active</option>
+                            <option value="probation" <%= employee && employee.status === 'probation' ? 'selected' : '' %>>Probation</option>
+                            <option value="inactive" <%= employee && employee.status === 'inactive' ? 'selected' : '' %>>Inactive</option>
+                            <option value="terminated" <%= employee && employee.status === 'terminated' ? 'selected' : '' %>>Terminated</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Actions -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save me-2"></i><%= employee ? 'Update' : 'Create' %> Employee
+                            </button>
+                            <a href="/hr/employees" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
