@@ -9,6 +9,7 @@ const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const passport = require('passport');
 const { body, validationResult } = require('express-validator');
+const rateLimit = require('express-rate-limit');
 const { asyncHandler } = require('../middleware/errorHandler');
 const { User } = require('../models');
 const emailService = require('../services/emailService');
@@ -16,6 +17,24 @@ const { Op } = require('sequelize');
 
 // Initialize email service
 emailService.init();
+
+// Rate limiter for login attempts: 10 requests per 15 minutes per IP
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 10,
+    message: 'Too many login attempts from this IP, please try again after 15 minutes.',
+    standardHeaders: true,
+    legacyHeaders: false,
+});
+
+// Rate limiter for password reset: 5 requests per hour per IP
+const passwordResetLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000, // 1 hour
+    max: 5,
+    message: 'Too many password reset requests from this IP, please try again after 1 hour.',
+    standardHeaders: true,
+    legacyHeaders: false,
+});
 
 /**
  * GET /auth/login
@@ -33,7 +52,7 @@ router.get('/login', (req, res) => {
 /**
  * POST /auth/login
  */
-router.post('/login', (req, res, next) => {
+router.post('/login', loginLimiter, (req, res, next) => {
     passport.authenticate('local', (err, user, info) => {
         if (err) {
             req.flash('error', 'An error occurred during login');
@@ -83,7 +102,7 @@ router.get('/forgot-password', (req, res) => {
 /**
  * POST /auth/forgot-password
  */
-router.post('/forgot-password', [
+router.post('/forgot-password', passwordResetLimiter, [
     body('email').isEmail().normalizeEmail()
 ], asyncHandler(async (req, res) => {
     const errors = validationResult(req);
