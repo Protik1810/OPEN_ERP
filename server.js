@@ -113,21 +113,6 @@ const sessionMiddleware = session({
 
 app.use(sessionMiddleware);
 
-// CSRF Protection
-const csrf = require('csurf');
-const csrfProtection = csrf({ cookie: true });
-app.use(csrfProtection);
-
-// CSRF Error Handler
-app.use((err, req, res, next) => {
-    if (err.code !== 'EBADCSRFTOKEN') return next(err);
-    if (req.xhr || req.headers.accept.includes('application/json')) {
-        return res.status(403).json({ success: false, message: 'Invalid CSRF Token' });
-    }
-    req.flash('error', 'Session expired or invalid CSRF token. Please try again.');
-    res.redirect('back');
-});
-
 // Passport initialization
 app.use(passport.initialize());
 app.use(passport.session());
@@ -151,7 +136,6 @@ app.use((req, res, next) => {
   res.locals.appName = process.env.APP_NAME || "WTL ERP System";
   res.locals.currentYear = new Date().getFullYear();
   res.locals.currentPath = req.path;
-  res.locals.csrfToken = req.csrfToken();
 
     // Fetch Notifications for authenticated user
     if (req.user) {
