@@ -97,10 +97,17 @@ app.use(methodOverride("_method"));
 // Static files
 app.use(express.static(path.join(__dirname, "public")));
 
+// Validate required environment variables at startup
+const requiredEnvVars = ['SESSION_SECRET'];
+const missingEnvVars = requiredEnvVars.filter((varName) => !process.env[varName]);
+if (missingEnvVars.length > 0) {
+  throw new Error(`Missing required environment variables: ${missingEnvVars.join(', ')}. Set them in .env or your environment.`);
+}
+
 // Session configuration with Redis
 const sessionMiddleware = session({
   store: new RedisStore({ client: redisClient }),
-  secret: process.env.SESSION_SECRET || "fallback-secret-key",
+  secret: process.env.SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
   name: "wtl.erp.sid",
